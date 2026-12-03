@@ -1,0 +1,21 @@
+{
+ "note": "LSD (ssr_eval definition) after quantizing both signals to the given bit depth; speaker-averaged; 80 files",
+ "values": {
+  "unprocessed_stft_16": 2.916952385347868,
+  "audiosr_s0_stft_16": 1.3471749484406035,
+  "unprocessed_stft_20": 4.811134236567488,
+  "audiosr_s0_stft_20": 1.372034278037446,
+  "unprocessed_stft_24": 6.704557224911408,
+  "audiosr_s0_stft_24": 1.372228001083377,
+  "unprocessed_stft_float": 10.095708728079018,
+  "audiosr_s0_stft_float": 1.3722280013100163,
+  "unprocessed_cheby_16": 2.8307024794631026,
+  "audiosr_s0_cheby_16": 1.333145909132213,
+  "unprocessed_cheby_20": 4.618656087195353,
+  "audiosr_s0_cheby_20": 1.3548763430960367,
+  "unprocessed_cheby_24": 6.358671322751201,
+  "audiosr_s0_cheby_24": 1.3550154203935891,
+  "unprocessed_cheby_float": 9.59524615911452,
+  "audiosr_s0_cheby_float": 1.3550154209585847
+ }
+}

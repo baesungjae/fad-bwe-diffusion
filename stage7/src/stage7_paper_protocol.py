@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""Baseline check under the published AudioSR/NVSR protocol (VCTK test speakers, 8 kHz cutoff, 48 kHz).
+
+Test files: VCTK 0.92 wav48_silence_trimmed, mic1, speakers p360 p361 p362 p363 p364 p374 p376 s5 (the NVSR test
+speakers, haoheliu/ssr_eval README), the first 10 files per speaker in sorted order (as ssr_eval's limit_test_nums=10).
+Inputs at 48 kHz, two low-pass variants:
+  stft  : STFT bins above 8 kHz set to zero (ssr_eval's recommended "fourier" setting; n_fft 2048, hop 441)
+  cheby : Chebyshev type I, order 8, 0.1 dB ripple, 8 kHz, zero-phase (AudioSR paper, evaluation input)
+AudioSR (speech model, DDIM 50, eta 1, CFG 3.5, as stage 7) gets the 48 kHz low-passed file. Its output already
+replaces the low band with the input and is peak-normalized to 0.5; we score it raw and after a least-squares gain on
+0.1-7.5 kHz against the input (as stage 7). LSD follows ssr_eval/metrics.py at 48 kHz: magnitude of librosa.stft
+(n_fft 2229, hop 480), log10(T^2 / (E + 1e-12)^2 + 1e-12)^2, mean over frequency, sqrt, mean over frames, averaged
+per speaker then over speakers. The unprocessed input is scored the same way (protocol check against the paper's
+"Unprocessed" row).
+
+Usage: python stage7_paper_protocol.py --test-dir <dir of 80 flac> --out <dir> [--samples 2]
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+import librosa
+import numpy as np
+import soundfile as sf
+import torch
+from scipy import signal
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from stage7_generate import AudioSRSampler  # noqa: E402
+
+SR, CUT, EPS = 48000, 8000.0, 1e-12
+
+
+def lp_stft(x):
+    z = librosa.stft(x, n_fft=2048, hop_length=441, window="hann", center=True, pad_mode="reflect")
+    z[int(z.shape[0] * CUT / (SR / 2)):] = 0
+    return librosa.istft(z, hop_length=441, window="hann", center=True, length=len(x))
+
+
+def lp_cheby(x):
+    sos = signal.cheby1(8, 0.1, CUT, btype="low", fs=SR, output="sos")
+    return signal.sosfiltfilt(sos, x)
+
+
+def lsd_ssr(est, ref):
+    n = min(len(est), len(ref))
+    t = np.abs(librosa.stft(ref[:n], n_fft=2229, hop_length=480))
+    e = np.abs(librosa.stft(est[:n], n_fft=2229, hop_length=480))
+    v = np.log10(t ** 2 / ((e + EPS) ** 2) + EPS) ** 2
+    return float(np.mean(np.sqrt(np.mean(v, axis=0))))
+
+
+def ls_gain(y, x):
+    sos = signal.butter(8, [100.0, 7500.0], btype="bandpass", fs=SR, output="sos")
+    n = min(len(x), len(y))
+    a, b = signal.sosfiltfilt(sos, y[:n]), signal.sosfiltfilt(sos, x[:n])
+    den = float(np.dot(a, a))
+    return float(np.dot(a, b) / den) if den > 0 else 1.0
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--test-dir", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--samples", type=int, default=2)
+    ap.add_argument("--seed", type=int, default=20261203)
+    a = ap.parse_args()
+    from stage7_common import cuda_setup  # noqa: PLC0415
+    cuda_setup()
+    out = Path(a.out)
+    (out / "wav").mkdir(parents=True, exist_ok=True)
+    files = sorted(Path(a.test_dir).glob("*.flac"))
+    dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    sampler = AudioSRSampler("speech", dev)
+    rows = []
+    for fi, f in enumerate(files):
+        ref, sr = sf.read(f, dtype="float64")
+        assert sr == SR, (f, sr)
+        spk = f.name.split("_")[0]
+        for lp_name, lp in (("stft", lp_stft), ("cheby", lp_cheby)):
+            x = lp(ref)
+            row = {"file": f.name, "speaker": spk, "lowpass": lp_name, "unprocessed": lsd_ssr(x, ref), "samples": []}
+            ys = sampler.sample(x.astype(np.float32), SR, a.samples, a.seed + 1000 * fi, 3.5, 50, 1.0)
+            for j in range(a.samples):
+                y = ys[j, :len(ref)].astype(np.float64)
+                if len(y) < len(ref):
+                    y = np.pad(y, (0, len(ref) - len(y)))
+                g = ls_gain(y, x)
+                sf.write(out / "wav" / f"{f.stem}_{lp_name}_s{j}.flac", np.clip(y, -1, 1), SR, subtype="PCM_24")
+                row["samples"].append({"raw": lsd_ssr(y, ref), "gain_matched": lsd_ssr(g * y, ref), "gain": g})
+            rows.append(row)
+        print(f"{fi + 1}/{len(files)} {f.name} " + " ".join(
+            f"{r['lowpass']}: unproc {r['unprocessed']:.2f} raw {r['samples'][0]['raw']:.2f} gm {r['samples'][0]['gain_matched']:.2f}"
+            for r in rows[-2:]), flush=True)
+    summary = {}
+    for lp_name in ("stft", "cheby"):
+        per = defaultdict(lambda: defaultdict(list))
+        for r in rows:
+            if r["lowpass"] != lp_name:
+                continue
+            per[r["speaker"]]["unprocessed"].append(r["unprocessed"])
+            for s in r["samples"]:
+                per[r["speaker"]]["raw"].append(s["raw"])
+                per[r["speaker"]]["gain_matched"].append(s["gain_matched"])
+        summary[lp_name] = {k: float(np.mean([np.mean(per[s][k]) for s in per])) for k in ("unprocessed", "raw", "gain_matched")}
+    res = {"files": [f.name for f in files], "samples": a.samples, "summary": summary, "rows": rows,
+           "paper_table1_vctk_8khz": {"AudioSR-Speech": 0.82, "AudioSR": 1.11, "Unprocessed": 4.85, "GT-Mel": 0.64}}
+    (out / "paper_protocol.json").write_text(json.dumps(res, indent=1))
+    print(json.dumps(summary), flush=True)
+    (out / "COMPLETE.json").write_text('{"status": "complete"}')
+
+
+if __name__ == "__main__":
+    main()

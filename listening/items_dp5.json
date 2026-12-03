@@ -1,0 +1,374 @@
+[
+  {
+    "scenario_id": "S7m",
+    "scenario_title": "AudioSR 표본 1개(A) 대 파형 평균(표본 8개)(B)",
+    "utt_id": "p262_028_mic1",
+    "sr": 48000,
+    "dur": 4.076,
+    "env_hop": 0.01,
+    "orig_url": "dp5_audio/p262_028_mic1_ref.wav",
+    "x_url": "dp5_audio/p262_028_mic1_s0.wav",
+    "y_url": "dp5_audio/p262_028_mic1_mean8.wav",
+    "x_is": "A",
+    "y_is": "B",
+    "label_a": "AudioSR 표본 1개 (16→48 kHz, 가이던스 5.0)",
+    "label_b": "AudioSR 파형 평균(표본 8개)",
+    "metrics_a": {
+      "lsd": 0.569,
+      "pesq": 4.6,
+      "sisdr": 15.3,
+      "cdpam": 0.0705,
+      "ri039": 0.359
+    },
+    "metrics_b": {
+      "lsd": 0.562,
+      "pesq": 4.59,
+      "sisdr": 16.0,
+      "cdpam": 0.0638,
+      "ri039": 0.402
+    },
+    "k": 8,
+    "item_id": "DP5_08_m__p262_028_mic1"
+  },
+  {
+    "scenario_id": "S7m",
+    "scenario_title": "AudioSR 표본 1개(A) 대 파형 평균(표본 8개)(B)",
+    "utt_id": "p261_002_mic1",
+    "sr": 48000,
+    "dur": 3.972,
+    "env_hop": 0.01,
+    "orig_url": "dp5_audio/p261_002_mic1_ref.wav",
+    "x_url": "dp5_audio/p261_002_mic1_mean8.wav",
+    "y_url": "dp5_audio/p261_002_mic1_s0.wav",
+    "x_is": "B",
+    "y_is": "A",
+    "label_a": "AudioSR 표본 1개 (16→48 kHz, 가이던스 5.0)",
+    "label_b": "AudioSR 파형 평균(표본 8개)",
+    "metrics_a": {
+      "lsd": 0.67,
+      "pesq": 4.18,
+      "sisdr": 7.5,
+      "cdpam": 0.0574,
+      "ri039": 0.689
+    },
+    "metrics_b": {
+      "lsd": 0.559,
+      "pesq": 4.51,
+      "sisdr": 11.5,
+      "cdpam": 0.0403,
+      "ri039": 0.416
+    },
+    "k": 6,
+    "item_id": "DP5_06_m__p261_002_mic1"
+  },
+  {
+    "scenario_id": "S7m",
+    "scenario_title": "AudioSR 표본 1개(A) 대 파형 평균(표본 8개)(B)",
+    "utt_id": "p260_025_mic1",
+    "sr": 48000,
+    "dur": 4.321,
+    "env_hop": 0.01,
+    "orig_url": "dp5_audio/p260_025_mic1_ref.wav",
+    "x_url": "dp5_audio/p260_025_mic1_s0.wav",
+    "y_url": "dp5_audio/p260_025_mic1_mean8.wav",
+    "x_is": "A",
+    "y_is": "B",
+    "label_a": "AudioSR 표본 1개 (16→48 kHz, 가이던스 5.0)",
+    "label_b": "AudioSR 파형 평균(표본 8개)",
+    "metrics_a": {
+      "lsd": 0.529,
+      "pesq": 4.4,
+      "sisdr": 17.8,
+      "cdpam": 0.0725,
+      "ri039": 0.261
+    },
+    "metrics_b": {
+      "lsd": 0.509,
+      "pesq": 4.42,
+      "sisdr": 18.0,
+      "cdpam": 0.0471,
+      "ri039": 0.28
+    },
+    "k": 10,
+    "item_id": "DP5_10_m__p260_025_mic1"
+  },
+  {
+    "scenario_id": "S7m",
+    "scenario_title": "AudioSR 표본 1개(A) 대 파형 평균(표본 8개)(B)",
+    "utt_id": "p264_007_mic1",
+    "sr": 48000,
+    "dur": 5.0,
+    "env_hop": 0.01,
+    "orig_url": "dp5_audio/p264_007_mic1_ref.wav",
+    "x_url": "dp5_audio/p264_007_mic1_mean8.wav",
+    "y_url": "dp5_audio/p264_007_mic1_s0.wav",
+    "x_is": "B",
+    "y_is": "A",
+    "label_a": "AudioSR 표본 1개 (16→48 kHz, 가이던스 5.0)",
+    "label_b": "AudioSR 파형 평균(표본 8개)",
+    "metrics_a": {
+      "lsd": 0.574,
+      "pesq": 4.39,
+      "sisdr": 12.1,
+      "cdpam": 0.149,
+      "ri039": 0.573
+    },
+    "metrics_b": {
+      "lsd": 0.513,
+      "pesq": 4.59,
+      "sisdr": 16.5,
+      "cdpam": 0.0651,
+      "ri039": 0.508
+    },
+    "k": 5,
+    "item_id": "DP5_05_m__p264_007_mic1"
+  },
+  {
+    "scenario_id": "S7m",
+    "scenario_title": "AudioSR 표본 1개(A) 대 파형 평균(표본 8개)(B)",
+    "utt_id": "p263_004_mic1",
+    "sr": 48000,
+    "dur": 5.0,
+    "env_hop": 0.01,
+    "orig_url": "dp5_audio/p263_004_mic1_ref.wav",
+    "x_url": "dp5_audio/p263_004_mic1_s0.wav",
+    "y_url": "dp5_audio/p263_004_mic1_mean8.wav",
+    "x_is": "A",
+    "y_is": "B",
+    "label_a": "AudioSR 표본 1개 (16→48 kHz, 가이던스 5.0)",
+    "label_b": "AudioSR 파형 평균(표본 8개)",
+    "metrics_a": {
+      "lsd": 0.433,
+      "pesq": 4.42,
+      "sisdr": 18.4,
+      "cdpam": 0.0584,
+      "ri039": 0.199
+    },
+    "metrics_b": {
+      "lsd": 0.431,
+      "pesq": 4.48,
+      "sisdr": 20.1,
+      "cdpam": 0.062,
+      "ri039": 0.217
+    },
+    "k": 7,
+    "item_id": "DP5_07_m__p263_004_mic1"
+  },
+  {
+    "scenario_id": "S7m",
+    "scenario_title": "AudioSR 표본 1개(A) 대 파형 평균(표본 8개)(B)",
+    "utt_id": "p263_011_mic1",
+    "sr": 48000,
+    "dur": 5.0,
+    "env_hop": 0.01,
+    "orig_url": "dp5_audio/p263_011_mic1_ref.wav",
+    "x_url": "dp5_audio/p263_011_mic1_s0.wav",
+    "y_url": "dp5_audio/p263_011_mic1_mean8.wav",
+    "x_is": "A",
+    "y_is": "B",
+    "label_a": "AudioSR 표본 1개 (16→48 kHz, 가이던스 5.0)",
+    "label_b": "AudioSR 파형 평균(표본 8개)",
+    "metrics_a": {
+      "lsd": 0.527,
+      "pesq": 4.45,
+      "sisdr": 19.2,
+      "cdpam": 0.0806,
+      "ri039": 0.33
+    },
+    "metrics_b": {
+      "lsd": 0.505,
+      "pesq": 4.5,
+      "sisdr": 20.0,
+      "cdpam": 0.0849,
+      "ri039": 0.303
+    },
+    "k": 1,
+    "item_id": "DP5_01_m__p263_011_mic1"
+  },
+  {
+    "scenario_id": "S7m",
+    "scenario_title": "AudioSR 표본 1개(A) 대 파형 평균(표본 8개)(B)",
+    "utt_id": "p264_012_mic1",
+    "sr": 48000,
+    "dur": 5.0,
+    "env_hop": 0.01,
+    "orig_url": "dp5_audio/p264_012_mic1_ref.wav",
+    "x_url": "dp5_audio/p264_012_mic1_mean8.wav",
+    "y_url": "dp5_audio/p264_012_mic1_s0.wav",
+    "x_is": "B",
+    "y_is": "A",
+    "label_a": "AudioSR 표본 1개 (16→48 kHz, 가이던스 5.0)",
+    "label_b": "AudioSR 파형 평균(표본 8개)",
+    "metrics_a": {
+      "lsd": 0.556,
+      "pesq": 4.46,
+      "sisdr": 7.7,
+      "cdpam": 0.0895,
+      "ri039": 0.49
+    },
+    "metrics_b": {
+      "lsd": 0.518,
+      "pesq": 4.63,
+      "sisdr": 11.5,
+      "cdpam": 0.0888,
+      "ri039": 0.55
+    },
+    "k": 11,
+    "item_id": "DP5_11_m__p264_012_mic1"
+  },
+  {
+    "scenario_id": "S7m",
+    "scenario_title": "AudioSR 표본 1개(A) 대 파형 평균(표본 8개)(B)",
+    "utt_id": "p265_040_mic1",
+    "sr": 48000,
+    "dur": 3.588,
+    "env_hop": 0.01,
+    "orig_url": "dp5_audio/p265_040_mic1_ref.wav",
+    "x_url": "dp5_audio/p265_040_mic1_s0.wav",
+    "y_url": "dp5_audio/p265_040_mic1_mean8.wav",
+    "x_is": "A",
+    "y_is": "B",
+    "label_a": "AudioSR 표본 1개 (16→48 kHz, 가이던스 5.0)",
+    "label_b": "AudioSR 파형 평균(표본 8개)",
+    "metrics_a": {
+      "lsd": 0.538,
+      "pesq": 4.58,
+      "sisdr": 16.5,
+      "cdpam": 0.0436,
+      "ri039": 0.517
+    },
+    "metrics_b": {
+      "lsd": 0.52,
+      "pesq": 4.58,
+      "sisdr": 16.7,
+      "cdpam": 0.0569,
+      "ri039": 0.609
+    },
+    "k": 9,
+    "item_id": "DP5_09_m__p265_040_mic1"
+  },
+  {
+    "scenario_id": "S7m",
+    "scenario_title": "AudioSR 표본 1개(A) 대 파형 평균(표본 8개)(B)",
+    "utt_id": "p261_025_mic1",
+    "sr": 48000,
+    "dur": 3.463,
+    "env_hop": 0.01,
+    "orig_url": "dp5_audio/p261_025_mic1_ref.wav",
+    "x_url": "dp5_audio/p261_025_mic1_mean8.wav",
+    "y_url": "dp5_audio/p261_025_mic1_s0.wav",
+    "x_is": "B",
+    "y_is": "A",
+    "label_a": "AudioSR 표본 1개 (16→48 kHz, 가이던스 5.0)",
+    "label_b": "AudioSR 파형 평균(표본 8개)",
+    "metrics_a": {
+      "lsd": 0.534,
+      "pesq": 4.46,
+      "sisdr": 12.9,
+      "cdpam": 0.0363,
+      "ri039": 0.283
+    },
+    "metrics_b": {
+      "lsd": 0.531,
+      "pesq": 4.54,
+      "sisdr": 15.6,
+      "cdpam": 0.0446,
+      "ri039": 0.269
+    },
+    "k": 12,
+    "item_id": "DP5_12_m__p261_025_mic1"
+  },
+  {
+    "scenario_id": "S7m",
+    "scenario_title": "AudioSR 표본 1개(A) 대 파형 평균(표본 8개)(B)",
+    "utt_id": "p262_030_mic1",
+    "sr": 48000,
+    "dur": 5.0,
+    "env_hop": 0.01,
+    "orig_url": "dp5_audio/p262_030_mic1_ref.wav",
+    "x_url": "dp5_audio/p262_030_mic1_s0.wav",
+    "y_url": "dp5_audio/p262_030_mic1_mean8.wav",
+    "x_is": "A",
+    "y_is": "B",
+    "label_a": "AudioSR 표본 1개 (16→48 kHz, 가이던스 5.0)",
+    "label_b": "AudioSR 파형 평균(표본 8개)",
+    "metrics_a": {
+      "lsd": 0.683,
+      "pesq": 4.63,
+      "sisdr": 8.2,
+      "cdpam": 0.0735,
+      "ri039": 0.358
+    },
+    "metrics_b": {
+      "lsd": 0.676,
+      "pesq": 4.62,
+      "sisdr": 9.8,
+      "cdpam": 0.0672,
+      "ri039": 0.393
+    },
+    "k": 2,
+    "item_id": "DP5_02_m__p262_030_mic1"
+  },
+  {
+    "scenario_id": "S7m",
+    "scenario_title": "AudioSR 표본 1개(A) 대 파형 평균(표본 8개)(B)",
+    "utt_id": "p265_044_mic1",
+    "sr": 48000,
+    "dur": 2.865,
+    "env_hop": 0.01,
+    "orig_url": "dp5_audio/p265_044_mic1_ref.wav",
+    "x_url": "dp5_audio/p265_044_mic1_s0.wav",
+    "y_url": "dp5_audio/p265_044_mic1_mean8.wav",
+    "x_is": "A",
+    "y_is": "B",
+    "label_a": "AudioSR 표본 1개 (16→48 kHz, 가이던스 5.0)",
+    "label_b": "AudioSR 파형 평균(표본 8개)",
+    "metrics_a": {
+      "lsd": 0.48,
+      "pesq": 4.56,
+      "sisdr": 16.7,
+      "cdpam": 0.094,
+      "ri039": 0.46
+    },
+    "metrics_b": {
+      "lsd": 0.451,
+      "pesq": 4.6,
+      "sisdr": 16.8,
+      "cdpam": 0.0488,
+      "ri039": 0.487
+    },
+    "k": 3,
+    "item_id": "DP5_03_m__p265_044_mic1"
+  },
+  {
+    "scenario_id": "S7m",
+    "scenario_title": "AudioSR 표본 1개(A) 대 파형 평균(표본 8개)(B)",
+    "utt_id": "p260_024_mic1",
+    "sr": 48000,
+    "dur": 5.0,
+    "env_hop": 0.01,
+    "orig_url": "dp5_audio/p260_024_mic1_ref.wav",
+    "x_url": "dp5_audio/p260_024_mic1_mean8.wav",
+    "y_url": "dp5_audio/p260_024_mic1_s0.wav",
+    "x_is": "B",
+    "y_is": "A",
+    "label_a": "AudioSR 표본 1개 (16→48 kHz, 가이던스 5.0)",
+    "label_b": "AudioSR 파형 평균(표본 8개)",
+    "metrics_a": {
+      "lsd": 0.782,
+      "pesq": 3.94,
+      "sisdr": 10.7,
+      "cdpam": 0.1579,
+      "ri039": 0.605
+    },
+    "metrics_b": {
+      "lsd": 0.628,
+      "pesq": 4.41,
+      "sisdr": 18.9,
+      "cdpam": 0.0821,
+      "ri039": 0.319
+    },
+    "k": 4,
+    "item_id": "DP5_04_m__p260_024_mic1"
+  }
+]
