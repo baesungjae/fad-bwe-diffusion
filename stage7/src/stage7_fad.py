@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """RI-039 Stage 7 (d): FAD and FAD-inf per system (envs/fad, fadtk 1.1.0). Reads out/fadin/<system>/*.flac written
 by stage7_score.py. Reference set = cfg.fad.reference ('eval' -> out/fadin/ref). System-level only.
+cfg.fad.scores = false caches the embeddings only and skips fadtk's own FAD / FAD-inf scores (fad.json).
 Also: real-vs-real floor (alt vs ref) and generated-vs-generated (s0 vs s1) for each AudioSR run."""
 from __future__ import annotations
 
@@ -57,6 +58,11 @@ def main() -> None:
             write_progress(k, total, f"FAD embeddings {mname} {s}", "systems")
         emb_sec = time.perf_counter() - t0
         mres: dict = {"embed_sec": emb_sec, "fad": {}, "fad_inf": {}}
+        if not cfg.fad.get("scores", True):  # embeddings only (report/fad_analysis.py computes FAD-inf from them)
+            res["models"][mname] = mres
+            del fad
+            torch.cuda.empty_cache()
+            continue
         for s in systems:
             files = sorted((root / s).glob("*.flac"))
             mres["fad"][s] = float(fad.score(ref, root / s))

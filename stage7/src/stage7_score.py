@@ -5,6 +5,9 @@
               mfsr (ClearVoice MossFormer2_SR_48K, deterministic) -> out/base/<sys>/<clip>.flac
   score     : every system on every eval clip -> scores.jsonl (resumes per clip), plus gain-matched audio
               for FAD -> out/fadin/<system>/<clip>.flac
+              --shard i/n scores only clips with index % n == i -> scores-{i}of{n}.jsonl, fadin/clipped-{i}of{n}.json
+              (every clip is scored independently and deterministically, so shards give the same rows)
+  merge     : --shards n joins the shard files -> scores.jsonl in clip order and fadin/clipped.json
 Systems scored: baselines, alt (same speaker, other utterance: ignores the source), AudioSR samples s0..s{K-1}
 per run, waveform means mean{N} and magnitude means magmean{N} of the first N samples.
 All outputs get the same observed-band least-squares gain (stage7_common.band_gain) before scoring.
@@ -139,12 +142,15 @@ def fad_systems(cfg) -> list[str]:
     return names
 
 
-def run_score(cfg, out: Path, dev: torch.device) -> bool:
+def run_score(cfg, out: Path, dev: torch.device, shard: tuple[int, int] = (0, 1)) -> bool:
     from ri039_eval_common import FullScorer  # noqa: PLC0415
     items = clip_items(cfg, "eval")
     alts = alt_for(cfg)
     scorer = FullScorer(dev)
-    sfile = out / "scores.jsonl"
+    si, sn = shard
+    tag = "" if sn == 1 else f"-{si}of{sn}"
+    sfile = out / f"scores{tag}.jsonl"
+    n_mine = sum(1 for ci in range(len(items)) if ci % sn == si)
     done_ids: set[str] = set()
     if sfile.is_file():
         for line in sfile.read_text(encoding="utf-8").splitlines():
@@ -154,10 +160,11 @@ def run_score(cfg, out: Path, dev: torch.device) -> bool:
     stop = StopFlag()
     t0 = time.perf_counter()
     n_new = 0
-    clipped: dict[str, int] = {}
+    cfile = out / "fadin" / f"clipped{tag}.json"
+    clipped: dict[str, list[int]] = json.loads(cfile.read_text()) if sn > 1 and cfile.is_file() else {}
     with open(sfile, "a", encoding="utf-8") as fo:
         for ci, it in enumerate(items):
-            if it["id"] in done_ids:
+            if ci % sn != si or it["id"] in done_ids:
                 continue
             if stop.stop:
                 return False
@@ -178,21 +185,50 @@ def run_score(cfg, out: Path, dev: torch.device) -> bool:
                 if y is None:
                     continue
                 if float(np.max(np.abs(y))) > 0.999:
-                    clipped[name] = clipped.get(name, 0) + 1
+                    clipped.setdefault(name, []).append(ci)
                 write_audio_atomic(out / "fadin" / name / f"{it['id']}.flac", np.clip(y, -1, 1), cfg.out_sr)
             fo.write(json.dumps({"clip": it["id"], "speaker": it["speaker"], "idx": ci, "scores": rows}) + "\n")
             fo.flush()
             os.fsync(fo.fileno())
             n_new += 1
-            write_progress(len(done_ids) + n_new, len(items),
-                           f"scoring {len(done_ids) + n_new}/{len(items)} ({(time.perf_counter() - t0) / n_new:.1f}s/clip)", "clips")
+            if sn > 1:
+                write_json_atomic(cfile, clipped)  # clip indices, so a resumed shard and the merge keep exact counts
+            write_progress(len(done_ids) + n_new, n_mine,
+                           f"scoring {len(done_ids) + n_new}/{n_mine} ({(time.perf_counter() - t0) / n_new:.1f}s/clip)", "clips")
+    if sn == 1:
+        write_json_atomic(cfile, {k: len(v) for k, v in clipped.items()})
+    else:
+        write_json_atomic(cfile, clipped)
+    return True
+
+
+def run_merge(cfg, out: Path, n: int) -> bool:
+    """Join shard outputs: rows sorted by clip index (the single-process file order), clip counts per system in the
+    order a single process would first meet them."""
+    rows, hits = [], []
+    for i in range(n):
+        f = out / f"scores-{i}of{n}.jsonl"
+        rows += [json.loads(x) for x in f.read_text(encoding="utf-8").splitlines() if x.strip()]
+        for k, v in json.loads((out / "fadin" / f"clipped-{i}of{n}.json").read_text()).items():
+            hits += [(ci, k) for ci in v]
+    rows.sort(key=lambda r: r["idx"])
+    if len({r["clip"] for r in rows}) != len(rows):
+        raise SystemExit("duplicate clips across shards")
+    tmp = out / "scores.jsonl.tmp"
+    tmp.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    tmp.replace(out / "scores.jsonl")
+    clipped: dict[str, int] = {}
+    for _, k in sorted(hits):
+        clipped[k] = clipped.get(k, 0) + 1
     write_json_atomic(out / "fadin" / "clipped.json", clipped)
     return True
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["baselines", "score"])
+    ap.add_argument("mode", choices=["baselines", "score", "merge"])
+    ap.add_argument("--shard", default="0/1", help="i/n: score clips with index %% n == i (score mode)")
+    ap.add_argument("--shards", type=int, default=0, help="number of shards to join (merge mode)")
     ap.add_argument("--config", required=True)
     ap.add_argument("--set", action="append", default=[])
     ap.add_argument("--completion", default=None)
@@ -208,7 +244,13 @@ def main() -> None:
     write_inputs(out, f"score-{args.mode}", [Path(args.config), Path(__file__), Path(__file__).with_name("stage7_common.py"),
                                               Path(__file__).with_name("ri039_eval_common.py"), Path(cfg.data_dir) / "manifest.json"],
                  {"overrides": args.set})
-    ok = run_baselines(cfg, out, dev) if args.mode == "baselines" else run_score(cfg, out, dev)
+    if args.mode == "merge":
+        ok = run_merge(cfg, out, args.shards)
+    elif args.mode == "baselines":
+        ok = run_baselines(cfg, out, dev)
+    else:
+        si, sn = (int(v) for v in args.shard.split("/"))
+        ok = run_score(cfg, out, dev, (si, sn))
     if ok and args.completion:
         write_json_atomic(Path(args.completion), {"status": "complete", "mode": args.mode,
                                                   "finished_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})

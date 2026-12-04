@@ -1,0 +1,40 @@
+{
+ "systems": [
+  "alt",
+  "asr_g35_magmean2",
+  "asr_g35_magmean4",
+  "asr_g35_magmean8",
+  "asr_g35_mean2",
+  "asr_g35_mean4",
+  "asr_g35_mean8",
+  "asr_g35_s0",
+  "asr_g35_s1",
+  "ref",
+  "sinc16k"
+ ],
+ "n_files": {
+  "alt": 500,
+  "asr_g35_magmean2": 500,
+  "asr_g35_magmean4": 500,
+  "asr_g35_magmean8": 500,
+  "asr_g35_mean2": 500,
+  "asr_g35_mean4": 500,
+  "asr_g35_mean8": 500,
+  "asr_g35_s0": 500,
+  "asr_g35_s1": 500,
+  "ref": 500,
+  "sinc16k": 500
+ },
+ "models": {
+  "clap-laion-audio": {
+   "embed_sec": 460.89321122301044,
+   "fad": {},
+   "fad_inf": {}
+  },
+  "encodec-emb-48k": {
+   "embed_sec": 699.000616964011,
+   "fad": {},
+   "fad_inf": {}
+  }
+ }
+}

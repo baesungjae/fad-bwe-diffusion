@@ -10,13 +10,15 @@ Report: [`report_en.pdf`](report_en.pdf).
 | `l19/` | Reproduction of Lecture 19, Figures 1 and 3 (Section 2), and the sensitivity analysis |
 | `data/` | VCTK utterance manifest and the script that extracts exactly those files |
 | `stage7/` | AudioSR generation, scoring, FAD embeddings, calibration check and the level-matched control (GPU) |
-| `stage7_local/` | Cached results of `stage7/`: per-clip scores, FAD∞ analyses, calibration statistics, intervention quality checks |
+| `stage7_local_5090b/` | **Results used in the report**: the final run of every GPU step on one RTX 5090 with the seed-preserving batched sampler (FP32): per-clip scores, FAD∞ analyses, calibration statistics, intervention quality checks (see `NOTE.md`) |
+| `stage7_local/` | The original runs (GTX 1080 Ti, RTX 2080 Ti), which also include FlashSR, MossFormer2-SR and VGGish (not in the report) |
+| `stage7_local_5090/` | A rerun of the original runs on one RTX 5090 without batching, and the bf16/batching check |
 | `report/` | FAD/FAD∞ implementation, analyses, figures and the script that prints every number of the report |
 | `listening/` | Blind A/B listening answers, trial metadata and the analysis script |
 | `prereg/` | The E4 decision rule as written before the level-matched results were computed (verbatim excerpt of the analysis plan, with timestamps) |
 | `env/` | `pip freeze` of the two GPU environments (AudioSR; fadtk + scoring) |
 
-`stage7_local/` subfolders: `main/` = 500 clips (20 speakers) at CFG scale 3.5 (Table 1, E1, E2); `gsweep/` = CFG-scale sweep 1.0/2.0/3.5/5.0 on 150 clips (6 speakers) (E2(3), E3); `slm_gsweep/`, `slm_main/`, `slm_main50/` = 8 seeds and the level-matched control for the sweep and the 500-clip runs at CFG 3.5 and 5.0 (E1 tolerance T, E3, E4).
+Subfolders of `stage7_local*/`: `main/` = 500 clips (20 speakers) at CFG scale 3.5 (Table 1, E1, E2); `gsweep/` = CFG-scale sweep 1.0/2.0/3.5/5.0 on 150 clips (6 speakers) (E2(3), E3); `slm_gsweep/`, `slm_main/`, `slm_main50/` = 8 seeds and the level-matched control for the sweep and the 500-clip runs at CFG 3.5 and 5.0 (E1 tolerance T, E3, E4).
 
 ## Report sections and script labels
 
@@ -28,15 +30,15 @@ Requires [uv](https://docs.astral.sh/uv/). CPU versions used: Python 3.13.5 with
 
 | Report item | Command (from the repository root) |
 |---|---|
-| **All numbers of Table 1 and E1–E4** (names and rounding as in the report) | `uv run --no-project --with-requirements requirements-cpu.txt python report/make_tables.py` |
+| **All numbers of Table 1 and E1–E4** (names and rounding as in the report) | `uv run --no-project --with-requirements requirements-cpu.txt python report/make_tables.py` (another results folder: add e.g. `stage7_local`) |
 | Listening test (E4: 9:1, p = 0.021; metric agreement; CFG 5.0 3:0) | `cd listening && uv run --no-project python analyze.py` |
 | Section 2 numbers, Fig. 1 data (seeds 0–4) | `cd l19 && uv run --no-project --with-requirements ../requirements-cpu.txt python l19_repro.py --out results.json` |
 | Section 2 sensitivity analysis (s/c × k, seeds 0–2) | `cd l19 && uv run --no-project --with-requirements ../requirements-cpu.txt python l19_ablation.py ablation.json` |
-| Fig. 1 and Fig. 2 | `cd report && uv run --no-project --with-requirements ../requirements-cpu.txt python make_figs.py ../figs` |
-| Table 1 distortion metrics and LSD interval (speaker-cluster bootstrap, B = 4000) | `cd report && uv run --no-project --with-requirements ../requirements-cpu.txt python speaker_bootstrap.py ../stage7_local/main/scores.jsonl speaker_bootstrap.json` |
-| Calibration check (E3: ρ_s0, ρ_ss, spread–skill ratio) | `stage7_local/{main,gsweep}/posterior.json` |
+| Fig. 1 and Fig. 2 | `cd report && uv run --no-project --with-requirements ../requirements-cpu.txt python make_figs.py ../figs` (another results folder: `RI039_LOCAL=stage7_local`) |
+| Table 1 distortion metrics and LSD interval (speaker-cluster bootstrap, B = 4000) | `cd report && uv run --no-project --with-requirements ../requirements-cpu.txt python speaker_bootstrap.py ../stage7_local_5090b/main/scores.jsonl ../stage7_local_5090b/speaker_bootstrap.json` |
+| Calibration check (E3: ρ_s0, ρ_ss, spread–skill ratio) | `stage7_local_5090b/{main,gsweep}/posterior.json` |
 
-`make_tables.py` reads `stage7_local/*/fad_analysis.json`, `quality.json`, `scores.jsonl`, `report/speaker_bootstrap.json` and `report/m_curve_clap.json`. These were produced from the fadtk embeddings (CLAP, EnCodec 48 kHz, VGGish; several GB, not included) by:
+`make_tables.py` reads `<results folder>/*/fad_analysis.json`, `quality.json`, `scores.jsonl`, `speaker_bootstrap.json` and `main/m_curve_clap.json` (for `stage7_local`: `report/speaker_bootstrap.json`, `report/m_curve_clap.json`); rows and contrasts of systems a folder does not contain are skipped. These were produced from the fadtk embeddings (CLAP, EnCodec 48 kHz, VGGish; several GB, not included) by:
 
 | JSON | Command |
 |---|---|
@@ -66,7 +68,9 @@ Each step runs on one GPU. Run every command from the repository root: `data_dir
 6. Calibration check: `python stage7/src/stage7_posterior.py --config …`.
 7. Seeds and level-matched control (E1 T, E4): `python stage7/src/stage7_seeds_lm.py --config <config> --dst <root> --runs g10 g20 g35 g50`, then fadtk embeddings of `<root>` and `report/fad_analysis.py` as above. The script reads every written file back and records the achieved high-band energy, the change below 8 kHz, gain clamps and clipping in `quality.json` (summarized by `report/make_tables.py`: high-band error at most 0.114 dB (below 0.1 dB except CFG 5.0 on 500 clips), low-band energy change below 0.01 dB, no gain clamps; files with a pre-save peak above 0.999 differ from their round-trip copies by at most two except CFG 5.0 on 500 clips, where single at average energy has 16 vs. 21 and average at single energy 15 vs. 8 of 500).
 
-Compute: AudioSR inference about 14.5 GPU-hours (main run ≈ 7 h, sweep ≈ 6.5 h); the added embeddings about 1.5 GPU-hours; the published-protocol baseline check about 0.5 GPU-hours; CFG 5.0 on the 500-clip set (generation over three GPUs with `--shard i/3` about 7.4 GPU-hours, seeds, level-matched arms, embeddings and analysis about 1 GPU-hour). The post-hoc band-wise control (`stage7/src/stage7_envelope.py`: one gain per 1 kHz band above 8 kHz, written into the CFG 5.0 500-clip root together with the CFG 3.5 clips, then embeddings and `fad_analysis.py`) about 1.1 GPU-hours. About 26 GPU-hours in total: generation, seeds and level-matched arms on GTX 1080 Ti, scoring and the FAD embeddings of the main run and sweep on an RTX 2080 Ti.
+Batched sampling (used for `stage7_local_5090b/`): add `--set 'audiosr.sampler="own"' --set audiosr.batch_size=8` to each generation command. Each batch element re-seeds exactly as in the one-sample-per-call path, so the samples equal those of AudioSR's own `generate_batch` up to batched-kernel rounding (waveform SNR about 110 dB in our check). The CPU-heavy scoring can be split with `stage7_score.py score --shard i/n` and merged with `stage7_score.py merge` (identical output).
+
+Compute (measured, one RTX 5090, batch 8, FP32): generation of all 11,600 AudioSR samples (500 clips × 8 at CFG 3.5 and 5.0, 150 clips × 8 at CFG 1.0, 2.0 and 5.0) plus the published-protocol check 2.9 GPU-hours (0.82–0.90 s per sample), CLAP and EnCodec embeddings 0.9 GPU-hours: about 3.8 GPU-hours in total. Scoring, seeds and level-matched arms, the band-wise control, calibration and FAD∞ analyses run on the CPU. The original development runs (`stage7_local/`, one sample per call, GTX 1080 Ti and RTX 2080 Ti, with FlashSR, MossFormer2-SR and VGGish) took about 26 GPU-hours; the unbatched RTX 5090 rerun (`stage7_local_5090/`) 10.7.
 
 ## Use of generative AI
 

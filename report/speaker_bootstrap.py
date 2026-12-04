@@ -10,6 +10,7 @@ METRICS = ["lsd_full", "sisdr_db", "pesq_wb", "cdpam_dist"]
 rows = [json.loads(l) for l in open(sys.argv[1])]
 systems = ["sinc16k", "flashsr", "mfsr", "sample", "asr_g35_mean2", "asr_g35_mean4", "asr_g35_mean8",
            "asr_g35_magmean2", "asr_g35_magmean8", "alt"]
+systems = [s for s in systems if s == "sample" or s in rows[0]["scores"]]  # reruns without the external baselines
 
 
 def val(r, s, m):

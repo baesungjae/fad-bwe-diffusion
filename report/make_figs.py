@@ -5,6 +5,7 @@ fig_audio.pdf : AudioSR sample-size curve + CFG-scale sweep with the level-match
 """
 
 import json
+import os
 import statistics as st
 import sys
 from pathlib import Path
@@ -76,8 +77,8 @@ def fig_l19(out):
 
 
 def fig_audio(out):
-    D = ROOT / "stage7_local"
-    mc = json.load(open(HERE / "m_curve_clap.json"))
+    D = ROOT / os.environ.get("RI039_LOCAL", "stage7_local_5090b")
+    mc = json.load(open(D / "main/m_curve_clap.json" if (D / "main/m_curve_clap.json").exists() else HERE / "m_curve_clap.json"))
     sw = json.load(open(D / "slm_gsweep/fad_analysis.json"))["models"]
     fig, ax = plt.subplots(1, 3, figsize=(5.5, 1.6))
     a = ax[0]

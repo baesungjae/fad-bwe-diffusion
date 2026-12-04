@@ -1,14 +1,16 @@
 """Print every number of the report (Table 1, E1-E4) from the analysis JSONs, with the report's names and rounding.
 
-Usage (from the repo root): python report/make_tables.py
+Usage (from the repo root): python report/make_tables.py [results folder, default stage7_local_5090b]
 Listening numbers: python listening/analyze.py
 """
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
 
 R = Path(__file__).resolve().parent.parent
+LOC = sys.argv[1] if len(sys.argv) > 1 else "stage7_local_5090b"
 MODELS = (("CLAP", "clap-laion-audio", 4), ("EnCodec", "encodec-emb-48k", 3), ("VGGish", "vggish", 3))
 CFG = {"g10": "1.0", "g20": "2.0", "g35": "3.5", "g50": "5.0"}
 
@@ -34,17 +36,19 @@ def fmt_ci(t, d):
 
 def table1():
     print("== Table 1 (500 clips, CFG 3.5)")
-    boot = load("report/speaker_bootstrap.json")["systems"]
-    fa = load("stage7_local/main/fad_analysis.json")["models"]
+    boot = load(f"{LOC}/speaker_bootstrap.json" if (R / LOC / "speaker_bootstrap.json").exists() else "report/speaker_bootstrap.json")["systems"]
+    fa = load(f"{LOC}/main/fad_analysis.json")["models"]
     rows = [("Sinc interpolation", "sinc16k"), ("FlashSR", "flashsr"), ("MossFormer2-SR", "mfsr"),
             ("AudioSR, single sample", "sample"), ("waveform average N=2", "asr_g35_mean2"),
             ("waveform average N=4", "asr_g35_mean4"), ("waveform average N=8", "asr_g35_mean8"),
             ("magnitude average N=8", "asr_g35_magmean8"), ("Negative control (mismatched)", "alt")]
     print(f"{'System':32s} {'LSD':>6s} {'SI-SDR':>6s} {'PESQ':>5s} {'CDPAM':>6s} {'CLAP':>7s} {'EnCodec':>7s} {'VGGish':>7s}")
     for name, s in rows:
+        if s not in boot:  # reruns without the external baselines
+            continue
         b = boot[s]
         fad_key = "asr_g35_s0" if s == "sample" else s
-        fads = [f"{fa[m]['systems'][fad_key]['fad_inf_mean']:.{d}f}" for _, m, d in MODELS]
+        fads = [f"{fa[m]['systems'][fad_key]['fad_inf_mean']:.{d}f}" if m in fa else "-" for _, m, d in MODELS]
         print(f"{name:32s} {b['lsd_full']['mean']:6.3f} {b['sisdr_db']['mean']:6.2f} {b['pesq_wb']['mean']:5.2f} "
               f"{b['cdpam_dist']['mean']:6.3f} {fads[0]:>7s} {fads[1]:>7s} {fads[2]:>7s}")
     s = fa["clap-laion-audio"]["systems"]
@@ -61,10 +65,10 @@ def table1():
 def lsd_check():
     print("\n== LSD under the AudioSR/NVSR definition (report/lsd_nvsr.py; AudioSR paper Table 1, VCTK, 8 kHz cutoff:"
           " AudioSR-Speech 0.82, AudioSR 1.11, unprocessed 4.85)")
-    d = load("stage7_local/main/lsd_nvsr.json")["systems"]
-    for s in ("sinc16k", "flashsr", "mfsr", "asr_g35_s0", "asr_g35_mean8"):
+    d = load(f"{LOC}/main/lsd_nvsr.json")["systems"]
+    for s in (s for s in ("sinc16k", "flashsr", "mfsr", "asr_g35_s0", "asr_g35_mean8") if s in d):
         print(f"{s:14s} ours {d[s]['ours']:.3f}  nvsr {d[s]['nvsr']:.2f}")
-    pp = load("stage7_local/paper_protocol.json")
+    pp = load(f"{LOC}/paper_protocol.json")
     print("Published protocol (stage7/src/stage7_paper_protocol.py; NVSR test speakers, 80 files, ssr_eval LSD):")
     for lp, v in pp["summary"].items():
         per_seed = []
@@ -74,7 +78,7 @@ def lsd_check():
                 if r["lowpass"] == lp:
                     spk.setdefault(r["speaker"], []).append(r["samples"][j]["raw"])
             per_seed.append(np.mean([np.mean(x) for x in spk.values()]))
-        nf = load("stage7_local/paper_protocol_noise_floor.json")["values"]
+        nf = load(f"{LOC}/paper_protocol_noise_floor.json")["values"]
         floors = ", ".join(f"{b}: {nf[f'unprocessed_{lp}_{b}']:.2f}" for b in ("16", "20", "24", "float"))
         outs = ", ".join(f"{nf[f'audiosr_s0_{lp}_{b}']:.2f}" for b in ("16", "20", "24", "float"))
         print(f"  {lp:5s} AudioSR-Speech raw {', '.join(f'{x:.2f}' for x in per_seed)} (per seed), gain-matched "
@@ -83,19 +87,19 @@ def lsd_check():
 
 def e1(fa):
     print("\n== E1")
-    m = load("report/m_curve_clap.json")["fit"]
+    m = load(f"{LOC}/main/m_curve_clap.json" if (R / LOC / "main/m_curve_clap.json").exists() else "report/m_curve_clap.json")["fit"]
     print(f"m-curve gen-gen intercept {m['gen_gen']['intercept']:.1e} slope {m['gen_gen']['slope']:.3f}; "
           f"gen-ref intercept {m['gen_ref']['intercept']:.4f}")
     s = fa["clap-laion-audio"]["systems"]
     sd = [v["fad_inf_mc_sd"] for k, v in s.items() if k.startswith("asr_g35_") and "mag" not in k]
-    sw = [v["fad_inf_mc_sd"] for v in load("stage7_local/slm_gsweep/fad_analysis.json")["models"]["clap-laion-audio"]["systems"].values()]
+    sw = [v["fad_inf_mc_sd"] for v in load(f"{LOC}/slm_gsweep/fad_analysis.json")["models"]["clap-laion-audio"]["systems"].values()]
     print(f"single-draw MC s.d. (CLAP, AudioSR single sample and waveform averages): 500 clips {min(sd):.4f}-{max(sd):.4f}, "
           f"150-clip sweep {min(sw):.4f}-{max(sw):.4f}")
-    print("MossFormer2-SR - single (CLAP)",
-          fmt_ci(ci(s["mfsr"]["fad_inf_mean"] - s["asr_g35_s0"]["fad_inf_mean"],
-                    np.subtract(s["mfsr"]["loso"], s["asr_g35_s0"]["loso"])), 4))
+    if "mfsr" in s:
+        print("MossFormer2-SR - single (CLAP)", fmt_ci(ci(s["mfsr"]["fad_inf_mean"] - s["asr_g35_s0"]["fad_inf_mean"],
+                  np.subtract(s["mfsr"]["loso"], s["asr_g35_s0"]["loso"])), 4))
     for root, runs in (("slm_main", ["g35"]), ("slm_main50", ["g50"]), ("slm_gsweep", list(CFG))):
-        a = load(f"stage7_local/{root}/fad_analysis.json")["models"]["clap-laion-audio"]["runs"]
+        a = load(f"{LOC}/{root}/fad_analysis.json")["models"]["clap-laion-audio"]["runs"]
         print(f"T (CLAP, {root}):", ", ".join(f"CFG {CFG[r]} {a[r]['T']:.4f}" for r in runs))
 
 
@@ -105,9 +109,11 @@ def e2(fa):
                               ("EnCodec control - FlashSR", "encodec-emb-48k", 2, "alt", "flashsr"),
                               ("EnCodec control - sinc", "encodec-emb-48k", 2, "alt", "sinc16k"),
                               ("EnCodec control - MossFormer2", "encodec-emb-48k", 2, "alt", "mfsr")):
+        if m not in fa or a not in fa[m]["systems"] or b not in fa[m]["systems"]:
+            continue  # reruns without VGGish and the external baselines
         s = fa[m]["systems"]
         print(label, fmt_ci(ci(s[a]["fad_inf_mean"] - s[b]["fad_inf_mean"], np.subtract(s[a]["loso"], s[b]["loso"])), d))
-    g = load("stage7_local/slm_gsweep/fad_analysis.json")["models"]
+    g = load(f"{LOC}/slm_gsweep/fad_analysis.json")["models"]
     for name, m, d in (("CLAP", "clap-laion-audio", 4), ("EnCodec", "encodec-emb-48k", 3)):
         r = g[m]["runs"]
         print(f"{name}: CFG 1.0 single {np.mean(r['g10']['seed_fad_inf']):.{d}f} +- {r['g10']['T']:.{d}f} (8 seeds) "
@@ -116,18 +122,18 @@ def e2(fa):
 
 def e3():
     print("\n== E3 (150 clips, 6 speakers)")
-    rows = [json.loads(line) for line in (R / "stage7_local/gsweep/scores.jsonl").open()]
+    rows = [json.loads(line) for line in (R / LOC / "gsweep/scores.jsonl").open()]
     for r in CFG:
         single = np.mean([np.mean([x["scores"][f"asr_{r}_s{j}"]["lsd_full"] for j in range(8)]) for x in rows])
         mean8 = np.mean([x["scores"][f"asr_{r}_mean8"]["lsd_full"] for x in rows])
         print(f"LSD CFG {CFG[r]}: single {single:.3f} -> mean8 {mean8:.3f}")
-    g = load("stage7_local/slm_gsweep/fad_analysis.json")["models"]
+    g = load(f"{LOC}/slm_gsweep/fad_analysis.json")["models"]
     for name, m, d in (("CLAP", "clap-laion-audio", 4), ("EnCodec", "encodec-emb-48k", 2)):
         for r in CFG:
             q = g[m]["runs"][r]["delta_orig"]
             print(f"{name} CFG {CFG[r]}: Delta {fmt(q['value'], d)}  LOSO sign same {q['loso_sign_same']}/{len(q['loso'])}")
     for root, r in (("slm_main", "g35"), ("slm_main50", "g50")):
-        a = load(f"stage7_local/{root}/fad_analysis.json")["models"]
+        a = load(f"{LOC}/{root}/fad_analysis.json")["models"]
         for name, m, d in (("CLAP", "clap-laion-audio", 4), ("EnCodec", "encodec-emb-48k", 2)):
             q = a[m]["runs"][r]["delta_orig"]
             print(f"{name} 500 clips CFG {CFG[r]} Delta", fmt_ci((q["value"], *q["ci95"]), d),
@@ -137,8 +143,8 @@ def e3():
 def e4():
     print("\n== E4 (ratio = (F(s0att) - F(s0rt)) / Delta_rt, reported when |Delta_rt| > 2T and its sign is the same in every LOSO fold)")
     for root, runs in (("slm_main", ["g35"]), ("slm_main50", ["g50"]), ("slm_gsweep", list(CFG))):
-        a = load(f"stage7_local/{root}/fad_analysis.json")["models"]
-        qual = load(f"stage7_local/{root}/quality.json")
+        a = load(f"{LOC}/{root}/fad_analysis.json")["models"]
+        qual = load(f"{LOC}/{root}/quality.json")
         for name, m, d in (("CLAP", "clap-laion-audio", 4), ("EnCodec", "encodec-emb-48k", 2)):
             for r in runs:
                 q = a[m]["runs"][r]
@@ -167,12 +173,12 @@ def e4():
 
 def e4_env():
     print("\n== E4 band-wise (post-hoc; one gain per 1 kHz band above 8 kHz, stage7_envelope.py; T from slm_main / slm_main50)")
-    a = load("stage7_local/slm_main50/fad_analysis_env.json")["models"]
+    a = load(f"{LOC}/slm_main50/fad_analysis_env.json" if (R / LOC / "slm_main50/fad_analysis_env.json").exists() else f"{LOC}/slm_main50/fad_analysis.json")["models"]
     Troot = {"g35": "slm_main", "g50": "slm_main50"}
     for name, m, d in (("CLAP", "clap-laion-audio", 4), ("EnCodec", "encodec-emb-48k", 2)):
         for r in ("g35", "g50"):
             q = a[m]["runs"][r]
-            T = load(f"stage7_local/{Troot[r]}/fad_analysis.json")["models"][m]["runs"][r]["T"]
+            T = load(f"{LOC}/{Troot[r]}/fad_analysis.json")["models"][m]["runs"][r]["T"]
             drt = q["delta_rt"]["value"]
             verdict = lambda k: ("inside" if -T < q[k]["ci95"][0] and q[k]["ci95"][1] < T else  # noqa: E731
                                  "outside" if q[k]["ci95"][0] > T or q[k]["ci95"][1] < -T else "straddles")
@@ -183,7 +189,7 @@ def e4_env():
                   f"{share:.0f}%{'' if abs(drt) > 2 * T and stable else ' (withheld)'}")
             for k in ("r_env_att", "r_env_lm"):
                 print(f"    {k:9s} {fmt_ci((q[k]['value'], *q[k]['ci95']), d)}  {verdict(k)} +-T")
-    s = load("stage7_local/slm_main50/quality_env.json")
+    s = load(f"{LOC}/slm_main50/quality_env.json")
     for r, v in s["summary"].items():
         print(f"quality CFG {CFG[r]}: band error p50/p95 att {v['env_att']['band_err_db_abs_p50']:.2f}/{v['env_att']['band_err_db_abs_p95']:.2f} "
               f"lm {v['env_lm']['band_err_db_abs_p50']:.2f}/{v['env_lm']['band_err_db_abs_p95']:.2f} dB; high-band total max "
@@ -196,7 +202,7 @@ def e4_env():
 def calib():
     print("\n== Result 2 calibration above 8 kHz (stage7_posterior.py; ratio = summed spread / summed K-corrected MSE of the mean)")
     for root, runs in (("main", ["g35"]), ("gsweep", list(CFG))):
-        d = load(f"stage7_local/{root}/posterior.json")["runs"]
+        d = load(f"{LOC}/{root}/posterior.json")["runs"]
         for r in runs:
             h = d[r]["bands"]["high_8k_up"]
             print(f"{root} CFG {CFG[r]}: spread-skill {h['calibration_v_over_mse_mu']:.2f}  rho_s0 {h['corr_sample_ref']:.3f}  "
