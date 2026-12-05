@@ -22,6 +22,7 @@ for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ[_v] = "1"
 
 import numpy as np  # noqa: E402
+from scipy.stats import t as t_dist  # noqa: E402
 
 import fadinf as F  # noqa: E402
 
@@ -96,14 +97,16 @@ def main():
             seeds = [g(f"s{j}")["fad_inf_mean"] for j in range(8) if g(f"s{j}") is not None]
             T = float(np.std(seeds, ddof=1)) if len(seeds) > 1 else None
             q = {"seed_fad_inf": seeds, "T": T}
-            if g("mean8rt") is not None:
-                def stat(fn):
-                    full = fn(lambda arm: g(arm)["fad_inf_mean"])
-                    loso = [fn(lambda arm, k=k: g(arm)["loso"][k]) for k in range(len(speakers))]
-                    n = len(loso)
-                    se = float(np.sqrt((n - 1) / n * np.sum((np.array(loso) - np.mean(loso)) ** 2)))
-                    return {"value": full, "loso": loso, "jk_se": se, "ci95": [full - 1.96 * se, full + 1.96 * se],
-                            "loso_range": [min(loso), max(loso)], "loso_sign_same": int(sum(np.sign(loso) == np.sign(full)))}
+            def stat(fn):
+                full = fn(lambda arm: g(arm)["fad_inf_mean"])
+                loso = [fn(lambda arm, k=k: g(arm)["loso"][k]) for k in range(len(speakers))]
+                n = len(loso)
+                se = float(np.sqrt((n - 1) / n * np.sum((np.array(loso) - np.mean(loso)) ** 2)))
+                tq = float(t_dist.ppf(0.975, n - 1))
+                return {"value": full, "loso": loso, "jk_se": se, "ci95": [full - 1.96 * se, full + 1.96 * se],
+                        "ci95_t": [full - tq * se, full + tq * se],
+                        "loso_range": [min(loso), max(loso)], "loso_sign_same": int(sum(np.sign(loso) == np.sign(full)))}
+            if True:  # each contrast is computed when both of its arms have speaker-removal estimates
                 for key, a1, a0 in (("delta_orig", "mean8", "s0"), ("delta_rt", "mean8rt", "s0rt"),
                                     ("roundtrip_s0", "s0rt", "s0"), ("roundtrip_mean8", "mean8rt", "mean8"),
                                     ("att_effect", "s0att", "s0rt"), ("r_att", "s0att", "mean8rt"), ("r_lm", "mean8lm", "s0rt"),
@@ -111,7 +114,7 @@ def main():
                                     # band-wise control (stage7_envelope.py, post-hoc)
                                     ("env_att_effect", "s0env", "s0rt"), ("r_env_att", "s0env", "mean8rt"),
                                     ("r_env_lm", "mean8env", "s0rt")):
-                    if g(a1) is not None and g(a0) is not None:
+                    if g(a1) is not None and g(a0) is not None and g(a1).get("loso") and g(a0).get("loso"):
                         q[key] = stat(lambda v, a1=a1, a0=a0: v(a1) - v(a0))
             mout["runs"][run] = q
             print(run, json.dumps({k: (v["value"] if isinstance(v, dict) else v) for k, v in q.items() if k != "seed_fad_inf"}), flush=True)

@@ -1,0 +1,63 @@
+{
+  "data_dir": "ext_data/vctk_heldout",
+  "out_dir": "runs/stage7_heldout",
+  "max_sec": 5.0,
+  "in_sr": 16000,
+  "out_sr": 48000,
+  "gain_band_hz": [
+    100.0,
+    7500.0
+  ],
+  "audiosr": {
+    "model": "speech",
+    "ddim_steps": 50,
+    "ddim_eta": 1.0,
+    "gen_batch": 1,
+    "seed": 20261130,
+    "runs": [
+      {
+        "name": "g35",
+        "guidance": 3.5,
+        "samples": 8,
+        "n_clips": 200
+      },
+      {
+        "name": "g50",
+        "guidance": 5.0,
+        "samples": 8,
+        "n_clips": 200
+      }
+    ]
+  },
+  "measure": {
+    "n_clips": 2,
+    "gen_batches": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "guidance": 3.5
+  },
+  "means": [
+    2,
+    4,
+    8
+  ],
+  "baselines": [
+    "sinc16k",
+    "flashsr",
+    "mfsr",
+    "alt"
+  ],
+  "fad": {
+    "models": [
+      "clap-laion-audio",
+      "encodec-emb-48k",
+      "vggish"
+    ],
+    "reference": "eval",
+    "inf_min_n": 100,
+    "inf_steps": 10
+  }
+}

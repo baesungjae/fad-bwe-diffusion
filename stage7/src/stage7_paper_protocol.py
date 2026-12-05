@@ -13,7 +13,7 @@ replaces the low band with the input and is peak-normalized to 0.5; we score it 
 per speaker then over speakers. The unprocessed input is scored the same way (protocol check against the paper's
 "Unprocessed" row).
 
-Usage: python stage7_paper_protocol.py --test-dir <dir of 80 flac> --out <dir> [--samples 2]
+Usage: python stage7_paper_protocol.py --test-dir <dir of 80 flac> --out <dir> [--samples 2] [--model speech|basic]
 """
 from __future__ import annotations
 
@@ -68,6 +68,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--samples", type=int, default=2)
     ap.add_argument("--seed", type=int, default=20261203)
+    ap.add_argument("--model", default="speech", help="AudioSR checkpoint: speech (AudioSR-Speech) or basic (AudioSR)")
     a = ap.parse_args()
     from stage7_common import cuda_setup  # noqa: PLC0415
     cuda_setup()
@@ -75,7 +76,7 @@ def main():
     (out / "wav").mkdir(parents=True, exist_ok=True)
     files = sorted(Path(a.test_dir).glob("*.flac"))
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    sampler = AudioSRSampler("speech", dev)
+    sampler = AudioSRSampler(a.model, dev)
     rows = []
     for fi, f in enumerate(files):
         ref, sr = sf.read(f, dtype="float64")
@@ -107,7 +108,7 @@ def main():
                 per[r["speaker"]]["raw"].append(s["raw"])
                 per[r["speaker"]]["gain_matched"].append(s["gain_matched"])
         summary[lp_name] = {k: float(np.mean([np.mean(per[s][k]) for s in per])) for k in ("unprocessed", "raw", "gain_matched")}
-    res = {"files": [f.name for f in files], "samples": a.samples, "summary": summary, "rows": rows,
+    res = {"files": [f.name for f in files], "samples": a.samples, "model": a.model, "summary": summary, "rows": rows,
            "paper_table1_vctk_8khz": {"AudioSR-Speech": 0.82, "AudioSR": 1.11, "Unprocessed": 4.85, "GT-Mel": 0.64}}
     (out / "paper_protocol.json").write_text(json.dumps(res, indent=1))
     print(json.dumps(summary), flush=True)
