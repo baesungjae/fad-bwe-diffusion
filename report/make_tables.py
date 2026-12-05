@@ -224,6 +224,40 @@ def result4():
         print("P2 single-sample precision, CFG 5.0 - 3.5:", jk(d["p2_s0_precision_g50_minus_g35"]))
 
 
+def result5():
+    """Held-out speakers (8, t7), 500-clip CFG 5.0 LSD and spread-skill, basic-checkpoint baseline (report/PLAN_heldout.md).
+    Precision/recall intervals are rebuilt from the stored jackknife s.e. with the t quantile on (speakers - 1) d.f."""
+    tq = load("report/heldout/lsd_jk.json")["runs"]["g35"]["s0"]["t_quantile"]  # t7, computed with scipy in lsd_jk.py
+    tci = lambda e: fmt_ci([e["value"], e["value"] - tq * e["jk_se"], e["value"] + tq * e["jk_se"]], 3)  # noqa: E731
+    lci = lambda e: fmt_ci([e["value"]] + e["ci95"], 3)  # noqa: E731
+    print("\n== Result 5 (held-out speakers p360-p376 and s5, 8 x 25 clips; predictions in report/PLAN_heldout.md; t7 intervals)")
+    fa = load("report/heldout/fad_analysis.json")["models"]
+    for m, name in (("clap-laion-audio", "CLAP"), ("encodec-emb-48k", "EnCodec")):
+        for g in ("g35", "g50"):
+            e = fa[m]["runs"][g]["delta_orig"]
+            print(f"{name} FAD-inf mean8 - s0, CFG {CFG[g]}: {fmt_ci([e['value']] + e['ci95_t'], 3)}")
+    for f, name in (("clap_pr_jk.json", "CLAP"), ("encodec_pr_jk.json", "EnCodec (every 150th frame)")):
+        d = load(f"report/heldout/{f}")
+        for g in ("g35", "g50"):
+            c = d["runs"][g]["changes"]
+            print(f"{name} CFG {CFG[g]}: precision single {c['frames_precision_s0']['value']:.3f}, average - single "
+                  f"{tci(c['frames_precision_avg_minus_s0'])}; recall average - single {tci(c['frames_recall_avg_minus_s0'])}")
+        print(f"{name} single-sample precision, CFG 5.0 - 3.5: {tci(d['p2_s0_precision_g50_minus_g35'])}")
+    for root, n in (("heldout", "held-out, 200 clips"), ("r500", "main 20 speakers, 500 clips")):
+        d = load(f"report/{root}/lsd_jk.json")["runs"]
+        for g in ("g35", "g50"):
+            r = d[g]
+            print(f"LSD ({n}) CFG {CFG[g]}: single {r['s0']['value']:.3f}, average {r['mean8']['value']:.3f}, "
+                  f"average - single {lci(r['avg_minus_s0'])}")
+    d = load("report/r500/spread_skill_jk.json")["runs"]
+    for g in ("g35", "g50"):
+        print(f"spread-skill above 8 kHz (500 clips) CFG {CFG[g]}: {lci(d[g] | {'value': d[g]['ratio']})}")
+    b = load("report/paper_protocol_basic.json")["summary"]
+    raw = (b["stft"]["raw"] + b["cheby"]["raw"]) / 2
+    print(f"basic checkpoint raw LSD: stft {b['stft']['raw']:.3f}, cheby {b['cheby']['raw']:.3f}, mean {raw:.3f} "
+          f"(paper AudioSR 1.11; rule: <= 1.21 speech-specific, >= 1.50 shared)")
+
+
 if __name__ == "__main__":
     fa = table1()
     lsd_check()
@@ -234,3 +268,4 @@ if __name__ == "__main__":
     e4_env()
     calib()
     result4()
+    result5()

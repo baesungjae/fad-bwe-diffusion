@@ -22,7 +22,7 @@ Subfolders of `stage7_local*/`: `main/` = 500 clips (20 speakers) at CFG scale 3
 
 ## Report sections and script labels
 
-The report asks one question (across CFG scales, when does FAD∞ prefer the 8-sample waveform average to a single sample, and what embedding-space property co-varies with that preference?), examines an exploratory CFG sweep, calibration check, and level-matched energy control in Results 1–3, and runs a pre-committed precision–recall replication on overlapping data in Result 4. Section headings printed by `report/make_tables.py` use the report's names. The embedding checks (VGGish, baselines, negative control) and the full Table 1 with baselines are no longer in the report but are still printed.
+The report asks one question (across CFG scales, when does FAD∞ prefer the 8-sample waveform average to a single sample, and what embedding-space property co-varies with that preference?), examines an exploratory CFG sweep, calibration check, and level-matched energy control in Results 1–3, runs a pre-committed precision–recall replication on overlapping data in Result 4, and a prospective test on 8 held-out speakers (predictions in `report/PLAN_heldout.md`, committed before generation) in Result 5. Section headings printed by `report/make_tables.py` use the report's names. The embedding checks (VGGish, baselines, negative control) and the full Table 1 with baselines are no longer in the report but are still printed.
 
 ## Regenerate every number, figure and table (CPU, minutes)
 
@@ -30,7 +30,7 @@ Requires [uv](https://docs.astral.sh/uv/). CPU versions used: Python 3.13.5 with
 
 | Report item | Command (from the repository root) |
 |---|---|
-| **All numbers of Tables 1–3 and Results 1–4** (names and rounding as in the report) | `uv run --no-project --with-requirements requirements-cpu.txt python report/make_tables.py` (another results folder: add e.g. `stage7_local`) |
+| **All numbers of Tables 1–3 and Results 1–5** (names and rounding as in the report) | `uv run --no-project --with-requirements requirements-cpu.txt python report/make_tables.py` (another results folder: add e.g. `stage7_local`) |
 | Listening test (listener check: 9:1, p = 0.021; metric agreement; CFG 5.0 3:0) | `cd listening && uv run --no-project python analyze.py` |
 | Section 2 numbers, Fig. 1 data (seeds 0–4) | `cd l19 && uv run --no-project --with-requirements ../requirements-cpu.txt python l19_repro.py --out results.json` |
 | Section 2 sensitivity analysis (s/c × k, seeds 0–2) | `cd l19 && uv run --no-project --with-requirements ../requirements-cpu.txt python l19_ablation.py ablation.json` |
@@ -53,6 +53,9 @@ Requires [uv](https://docs.astral.sh/uv/). CPU versions used: Python 3.13.5 with
 | `report/m_curve_clap.json` (measurement check, Fig. 2a) | `python report/m_curve.py <main fadin root> m_curve_clap.json` |
 | `stage7_local/main/lsd_nvsr.json` (LSD under the AudioSR/NVSR definition, Section 3 Setup) | `python report/lsd_nvsr.py <main fadin root> out.json --systems sinc16k flashsr mfsr asr_g35_s0 asr_g35_s1 asr_g35_mean2 asr_g35_mean4 asr_g35_mean8 asr_g35_magmean8 alt` |
 | `stage7_local/paper_protocol.json` (baseline check under the published protocol: NVSR test speakers p360–p376, s5, first 10 mic1 files each from VCTK 0.92) | GPU: `python stage7/src/stage7_paper_protocol.py --test-dir <80 flac> --out <dir> --samples 2` (AudioSR env) |
+| `report/heldout/*.json` (Result 5: held-out speakers p360–p376 and s5, 8 x 25 clips; predictions in `report/PLAN_heldout.md`) | `python data/prepare_vctk_heldout.py <VCTK-Corpus-0.92.zip> ext_data/vctk_heldout`, then `python stage7/src/stage7_generate.py run --config stage7/configs/stage7_heldout.json`, then `python report/prep_fadin_pr.py --config stage7/configs/stage7_heldout.json`, `python stage7/src/stage7_fad.py --config stage7/configs/stage7_heldout.json`, then in `report/`: `clap_pr_jk.py` (CLAP; EnCodec with `--embedding encodec-emb-48k --stride 150`), `fad_analysis.py <fadin> fad_analysis.json --models clap-laion-audio encodec-emb-48k --runs g35 g50`, `lsd_jk.py <fadin> lsd_jk.json --runs g35 g50` |
+| `report/r500/lsd_jk.json`, `report/r500/spread_skill_jk.json` (500-clip LSD at CFG 3.5 and 5.0; spread–skill above 8 kHz) | `python report/lsd_jk.py runs/stage7_g50main/fadin report/r500/lsd_jk.json --runs g35 g50`; `python stage7/src/stage7_posterior.py --config stage7/configs/stage7_g50main.json`, then `python report/spread_skill_jk.py runs/stage7_g50main/posterior_clips.jsonl report/r500/spread_skill_jk.json` |
+| `report/paper_protocol_basic.json` (baseline check with the general checkpoint) | GPU: `python stage7/src/stage7_paper_protocol.py --test-dir <80 flac> --out <dir> --samples 2 --model basic` |
 | `report/baseline_gap.json` (baseline check: where the LSD gap lies; level, alignment, silent frames, low band) | `python report/baseline_gap.py <80 reference flac> <paper_protocol out>/wav report/baseline_gap.json` (AudioSR env, CPU) |
 | `report/gt_mel_anchor.json` (baseline check: AudioSR Table 1 GT-Mel row, reference mel through the public vocoder) | `python report/gt_mel_anchor.py <80 reference flac> report/gt_mel_anchor.json` (AudioSR env, CPU) |
 | `report/clap_pr.json` (CLAP precision/recall) | `python report/clap_pr.py <main fadin root> clap_pr.json` |

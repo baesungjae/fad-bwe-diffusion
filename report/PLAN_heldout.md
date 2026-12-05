@@ -37,3 +37,26 @@ interval excludes zero in the stated direction; otherwise it is reported as not 
 Raw LSD averaged over filters and seeds: at most 1.21 (within 0.10 of 1.11) means the gap is specific to the speech
 checkpoint; at least 1.50 means a cause shared by both checkpoints (release or protocol); in between is reported as
 inconclusive.
+
+## Outcome (added after the runs; numbers from `python3 report/make_tables.py`, section "Result 5")
+All seven predictions are supported; every interval excludes zero in the predicted direction.
+
+| Prediction | Result (95% interval) | Verdict |
+|---|---|---|
+| H1 CLAP FAD-inf mean8 - s0, CFG 5.0 < 0 | -0.023 [-0.029, -0.017] | supported |
+| H2 CLAP FAD-inf mean8 - s0, CFG 3.5 > 0 | +0.006 [+0.001, +0.011] | supported (narrowly) |
+| H3 CLAP precision mean8 - s0, CFG 5.0 > 0 | +0.139 [+0.089, +0.189] | supported |
+| H4 CLAP single-sample precision, CFG 5.0 - 3.5 < 0 | -0.123 [-0.172, -0.075] | supported |
+| H5 EnCodec precision mean8 - s0, CFG 5.0 > 0 | +0.027 [+0.012, +0.041] | supported |
+| H6 LSD mean8 - s0 < 0, CFG 3.5 / 5.0 | -0.030 [-0.037, -0.022] / -0.044 [-0.055, -0.033] | supported (both) |
+| H7 LSD mean8 - s0 < 0, 500 clips, CFG 5.0 | -0.044 [-0.051, -0.038] | supported |
+
+Not predicted, reported as found: at CFG 3.5 averaging also raises CLAP precision on the held-out speakers
+(+0.031 [+0.004, +0.058]) while CLAP FAD-inf gets worse, the same counterexample as in Result 4. EnCodec FAD-inf
+falls at CFG 5.0 (-0.256 [-0.381, -0.132]) and does not change at 3.5 (+0.050 [-0.105, +0.204]).
+
+Spread-skill above 8 kHz on 500 clips (20 speakers, t19): 0.55 [0.27, 0.83] at CFG 3.5 and 0.92 [0.52, 1.33] at CFG 5.0.
+
+Basic checkpoint: raw LSD 1.528 (STFT filter) and 1.508 (Chebyshev), mean 1.518 against the paper's 1.11. This is at
+least 1.50, so by the rule above the gap is shared by both checkpoints (release or protocol) rather than specific to
+the speech checkpoint. The rule does not say which of release or protocol it is.
