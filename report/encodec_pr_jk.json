@@ -1,0 +1,329 @@
+{
+ "embedding": "encodec-emb-48k",
+ "k": 3,
+ "frame_stride": 150,
+ "runs": {
+  "g35": {
+   "n_clips": 500,
+   "systems": {
+    "s0": {
+     "frames": {
+      "precision": 0.9195867026055705,
+      "recall": 0.8814016172506739
+     },
+     "clipmean": {
+      "precision": 0.528,
+      "recall": 0.628
+     }
+    },
+    "s1": {
+     "frames": {
+      "precision": 0.9106019766397125,
+      "recall": 0.8962264150943396
+     },
+     "clipmean": {
+      "precision": 0.546,
+      "recall": 0.642
+     }
+    },
+    "mean8": {
+     "frames": {
+      "precision": 0.940251572327044,
+      "recall": 0.8917340521114105
+     },
+     "clipmean": {
+      "precision": 0.806,
+      "recall": 0.692
+     }
+    }
+   },
+   "changes": {
+    "frames_precision_avg_minus_s0": {
+     "value": 0.020664869721473522,
+     "jk_se": 0.008951457248675385,
+     "ci95": [
+      0.0031200135140697673,
+      0.03820972592887728
+     ],
+     "loso_sign_same": 20,
+     "n_speakers": 20
+    },
+    "frames_precision_s1_minus_s0": {
+     "value": -0.008984725965857976,
+     "jk_se": 0.006455937228805703,
+     "ci95": [
+      -0.021638362934317153,
+      0.003668911002601201
+     ],
+     "loso_sign_same": 20,
+     "n_speakers": 20
+    },
+    "frames_precision_s0": {
+     "value": 0.9195867026055705,
+     "jk_se": 0.011161706017614617,
+     "ci95": [
+      0.8977097588110459,
+      0.9414636464000952
+     ],
+     "loso_sign_same": 20,
+     "n_speakers": 20
+    },
+    "frames_recall_avg_minus_s0": {
+     "value": 0.01033243486073665,
+     "jk_se": 0.020406150146710073,
+     "ci95": [
+      -0.029663619426815092,
+      0.05032848914828839
+     ],
+     "loso_sign_same": 18,
+     "n_speakers": 20
+    },
+    "frames_recall_s1_minus_s0": {
+     "value": 0.014824797843665749,
+     "jk_se": 0.034436687391392405,
+     "ci95": [
+      -0.05267110944346336,
+      0.08232070513079486
+     ],
+     "loso_sign_same": 19,
+     "n_speakers": 20
+    },
+    "frames_recall_s0": {
+     "value": 0.8814016172506739,
+     "jk_se": 0.0170635276868955,
+     "ci95": [
+      0.8479571029843587,
+      0.9148461315169891
+     ],
+     "loso_sign_same": 20,
+     "n_speakers": 20
+    },
+    "clipmean_precision_avg_minus_s0": {
+     "value": 0.278,
+     "jk_se": 0.03192095500484045,
+     "ci95": [
+      0.21543492819051274,
+      0.3405650718094873
+     ],
+     "loso_sign_same": 20,
+     "n_speakers": 20
+    },
+    "clipmean_precision_s1_minus_s0": {
+     "value": 0.018000000000000016,
+     "jk_se": 0.0377693833122738,
+     "ci95": [
+      -0.05602799129205663,
+      0.09202799129205666
+     ],
+     "loso_sign_same": 20,
+     "n_speakers": 20
+    },
+    "clipmean_precision_s0": {
+     "value": 0.528,
+     "jk_se": 0.06471150552543509,
+     "ci95": [
+      0.4011654491701473,
+      0.6548345508298528
+     ],
+     "loso_sign_same": 20,
+     "n_speakers": 20
+    },
+    "clipmean_recall_avg_minus_s0": {
+     "value": 0.06399999999999995,
+     "jk_se": 0.027109912733556594,
+     "ci95": [
+      0.010864571042229022,
+      0.11713542895777088
+     ],
+     "loso_sign_same": 20,
+     "n_speakers": 20
+    },
+    "clipmean_recall_s1_minus_s0": {
+     "value": 0.014000000000000012,
+     "jk_se": 0.022379501899353272,
+     "ci95": [
+      -0.0298638237227324,
+      0.057863823722732424
+     ],
+     "loso_sign_same": 20,
+     "n_speakers": 20
+    },
+    "clipmean_recall_s0": {
+     "value": 0.628,
+     "jk_se": 0.051198272997189494,
+     "ci95": [
+      0.5276513849255086,
+      0.7283486150744914
+     ],
+     "loso_sign_same": 20,
+     "n_speakers": 20
+    }
+   }
+  },
+  "g50": {
+   "n_clips": 500,
+   "systems": {
+    "s0": {
+     "frames": {
+      "precision": 0.8831985624438454,
+      "recall": 0.89937106918239
+     },
+     "clipmean": {
+      "precision": 0.42,
+      "recall": 0.63
+     }
+    },
+    "s1": {
+     "frames": {
+      "precision": 0.8845462713387242,
+      "recall": 0.8917340521114105
+     },
+     "clipmean": {
+      "precision": 0.438,
+      "recall": 0.644
+     }
+    },
+    "mean8": {
+     "frames": {
+      "precision": 0.9231805929919138,
+      "recall": 0.8791554357592093
+     },
+     "clipmean": {
+      "precision": 0.764,
+      "recall": 0.694
+     }
+    }
+   },
+   "changes": {
+    "frames_precision_avg_minus_s0": {
+     "value": 0.03998203054806837,
+     "jk_se": 0.012299571996637153,
+     "ci95": [
+      0.01587486943465955,
+      0.0640891916614772
+     ],
+     "loso_sign_same": 20,
+     "n_speakers": 20
+    },
+    "frames_precision_s1_minus_s0": {
+     "value": 0.0013477088948787852,
+     "jk_se": 0.010614795570328565,
+     "ci95": [
+      -0.019457290422965203,
+      0.022152708212722774
+     ],
+     "loso_sign_same": 15,
+     "n_speakers": 20
+    },
+    "frames_precision_s0": {
+     "value": 0.8831985624438454,
+     "jk_se": 0.01605439564740238,
+     "ci95": [
+      0.8517319469749367,
+      0.9146651779127541
+     ],
+     "loso_sign_same": 20,
+     "n_speakers": 20
+    },
+    "frames_recall_avg_minus_s0": {
+     "value": -0.020215633423180668,
+     "jk_se": 0.016098277215890494,
+     "ci95": [
+      -0.051768256766326036,
+      0.0113369899199647
+     ],
+     "loso_sign_same": 20,
+     "n_speakers": 20
+    },
+    "frames_recall_s1_minus_s0": {
+     "value": -0.007637017070979413,
+     "jk_se": 0.022199641150400608,
+     "ci95": [
+      -0.0511483137257646,
+      0.035874279583805777
+     ],
+     "loso_sign_same": 20,
+     "n_speakers": 20
+    },
+    "frames_recall_s0": {
+     "value": 0.89937106918239,
+     "jk_se": 0.01332874771152374,
+     "ci95": [
+      0.8732467236678034,
+      0.9254954146969765
+     ],
+     "loso_sign_same": 20,
+     "n_speakers": 20
+    },
+    "clipmean_precision_avg_minus_s0": {
+     "value": 0.34400000000000003,
+     "jk_se": 0.0331979707686764,
+     "ci95": [
+      0.27893197729339425,
+      0.4090680227066058
+     ],
+     "loso_sign_same": 20,
+     "n_speakers": 20
+    },
+    "clipmean_precision_s1_minus_s0": {
+     "value": 0.018000000000000016,
+     "jk_se": 0.033826181077913436,
+     "ci95": [
+      -0.04829931491271032,
+      0.08429931491271035
+     ],
+     "loso_sign_same": 19,
+     "n_speakers": 20
+    },
+    "clipmean_precision_s0": {
+     "value": 0.42,
+     "jk_se": 0.04885208609455153,
+     "ci95": [
+      0.324249911254679,
+      0.515750088745321
+     ],
+     "loso_sign_same": 20,
+     "n_speakers": 20
+    },
+    "clipmean_recall_avg_minus_s0": {
+     "value": 0.06399999999999995,
+     "jk_se": 0.033289796129081124,
+     "ci95": [
+      -0.0012480004129990507,
+      0.12924800041299894
+     ],
+     "loso_sign_same": 20,
+     "n_speakers": 20
+    },
+    "clipmean_recall_s1_minus_s0": {
+     "value": 0.014000000000000012,
+     "jk_se": 0.02434834912808578,
+     "ci95": [
+      -0.03372276429104812,
+      0.06172276429104814
+     ],
+     "loso_sign_same": 20,
+     "n_speakers": 20
+    },
+    "clipmean_recall_s0": {
+     "value": 0.63,
+     "jk_se": 0.047636783664461765,
+     "ci95": [
+      0.5366319040176549,
+      0.7233680959823451
+     ],
+     "loso_sign_same": 20,
+     "n_speakers": 20
+    }
+   }
+  }
+ },
+ "p2_s0_precision_g50_minus_g35": {
+  "value": -0.03638814016172509,
+  "jk_se": 0.009997963446904344,
+  "ci95": [
+   -0.05598414851765761,
+   -0.016792131805792577
+  ]
+ }
+}

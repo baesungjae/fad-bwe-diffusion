@@ -4,7 +4,9 @@ Real set = reference embeddings, generated set = one system's embeddings (k = 3 
 embeddings as FAD uses them; per-clip means also reported). For each run: P and R of sample 0, sample 1 and the
 8-sample waveform average, the averaging changes (average - sample 0) and seed-to-seed changes (sample 1 - sample 0),
 each with a paired 95% leave-one-speaker-out jackknife interval (value +- 1.96 s.e., as for FAD in the report).
-Usage: python report/clap_pr_jk.py <fadin root> <out json> --runs g35 g50 [--embedding clap-laion-audio] [--k 3]
+Usage: python report/clap_pr_jk.py <fadin root> <out json> --runs g35 g50 [--embedding clap-laion-audio] [--k 3] [--stride 1]
+--stride s keeps every s-th frame (offset s // 2) before pooling; EnCodec (150 frames/s) uses 150, about the
+frame density of CLAP (one per second). Per-clip means use all frames.
 """
 import argparse
 import json
@@ -15,14 +17,14 @@ import numpy as np
 from clap_pr import load, pr
 
 
-def pr_sets(refd, sysds, names, k):
-    """P, R per system for clips `names`, frames and per-clip means."""
+def pr_sets(refd, sysds, names, k, stride=1):
+    """P, R per system for clips `names`, frames (every `stride`-th) and per-clip means."""
     ref = load(refd, names)
-    real = {"frames": np.concatenate(ref), "clipmean": np.stack([r.mean(0) for r in ref])}
+    real = {"frames": np.concatenate([r[stride // 2::stride] for r in ref]), "clipmean": np.stack([r.mean(0) for r in ref])}
     out = {}
     for s, d in sysds.items():
         g = load(d, names)
-        gen = {"frames": np.concatenate(g), "clipmean": np.stack([x.mean(0) for x in g])}
+        gen = {"frames": np.concatenate([x[stride // 2::stride] for x in g]), "clipmean": np.stack([x.mean(0) for x in g])}
         out[s] = {pool: dict(zip(("precision", "recall"), map(float, pr(real[pool], gen[pool], k)))) for pool in real}
     return out
 
@@ -34,17 +36,18 @@ def main():
     ap.add_argument("--runs", nargs="+", required=True)
     ap.add_argument("--embedding", default="clap-laion-audio")
     ap.add_argument("--k", type=int, default=3)
+    ap.add_argument("--stride", type=int, default=1)
     a = ap.parse_args()
     root = Path(a.fadin)
     refd = root / "ref" / "embeddings" / a.embedding
-    res = {"embedding": a.embedding, "k": a.k, "runs": {}}
+    res = {"embedding": a.embedding, "k": a.k, "frame_stride": a.stride, "runs": {}}
     store = {}
     for g in a.runs:
         sysds = {t: root / f"asr_{g}_{t}" / "embeddings" / a.embedding for t in ("s0", "s1", "mean8")}
         names = sorted(p.name for p in sysds["s0"].glob("*.npy"))
         spk = sorted({n.split("_")[0] for n in names})
-        full = pr_sets(refd, sysds, names, a.k)
-        loso = {s: pr_sets(refd, sysds, [n for n in names if not n.startswith(s + "_")], a.k) for s in spk}
+        full = pr_sets(refd, sysds, names, a.k, a.stride)
+        loso = {s: pr_sets(refd, sysds, [n for n in names if not n.startswith(s + "_")], a.k, a.stride) for s in spk}
         n = len(spk)
         store[g] = (full, loso, spk)
 

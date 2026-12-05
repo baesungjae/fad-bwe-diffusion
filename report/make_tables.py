@@ -210,16 +210,19 @@ def calib():
 
 
 def result4():
-    print("\n== Result 4 (report/clap_pr_jk.json; CLAP, k = 3; predictions in report/PLAN_result4.md; paired speaker jackknife)")
-    d = load("report/clap_pr_jk.json")
-    jk = lambda e: fmt_ci([e["value"]] + e["ci95"], 3)
-    for g, r in d["runs"].items():
-        for pool in ("frames", "clipmean"):
-            for m in ("precision", "recall"):
-                c = {k: r["changes"][f"{pool}_{m}_{k}"] for k in ("s0", "avg_minus_s0", "s1_minus_s0")}
-                print(f"CFG {CFG[g]} {pool} {m}: single {c['s0']['value']:.3f}  average - single {jk(c['avg_minus_s0'])}  "
-                      f"sample 1 - sample 0 {jk(c['s1_minus_s0'])}")
-    print("P2 single-sample precision, CFG 5.0 - 3.5:", jk(d["p2_s0_precision_g50_minus_g35"]))
+    for f, name, plan in (("clap_pr_jk.json", "CLAP", "PLAN_result4.md"),
+                          ("encodec_pr_jk.json", "EnCodec, every 150th frame", "PLAN_result4_encodec.md")):
+        print(f"\n== Result 4 (report/{f}; {name}, k = 3; predictions in report/{plan}; paired speaker jackknife)")
+        d = load(f"report/{f}")
+        jk = lambda e: fmt_ci([e["value"]] + e["ci95"], 3)  # noqa: E731
+        for g, r in d["runs"].items():
+            for pool in ("frames", "clipmean"):
+                for m in ("precision", "recall"):
+                    c = {k: r["changes"][f"{pool}_{m}_{k}"] for k in ("s0", "avg_minus_s0", "s1_minus_s0")}
+                    print(f"CFG {CFG[g]} {pool} {m}: single {c['s0']['value']:.3f}  average - single {jk(c['avg_minus_s0'])}  "
+                          f"sample 1 - sample 0 {jk(c['s1_minus_s0'])}")
+        print("P2 single-sample precision, CFG 5.0 - 3.5:", jk(d["p2_s0_precision_g50_minus_g35"]))
+
 
 if __name__ == "__main__":
     fa = table1()

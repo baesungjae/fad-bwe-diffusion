@@ -37,6 +37,7 @@ Requires [uv](https://docs.astral.sh/uv/). CPU versions used: Python 3.13.5 with
 | Fig. 1 and Fig. 2 | `cd report && uv run --no-project --with-requirements ../requirements-cpu.txt python make_figs.py ../figs` (another results folder: `RI039_LOCAL=stage7_local`) |
 | Table 1 distortion metrics and LSD interval (speaker-cluster bootstrap, B = 4000) | `cd report && uv run --no-project --with-requirements ../requirements-cpu.txt python speaker_bootstrap.py ../stage7_local_5090b/main/scores.jsonl ../stage7_local_5090b/speaker_bootstrap.json` |
 | Calibration check (Result 2: ρ_s0, ρ_ss, spread–skill ratio) | `stage7_local_5090b/{main,gsweep}/posterior.json` |
+| Result 3 share intervals (speaker ratio jackknife) | `uv run --no-project --with-requirements requirements-cpu.txt python report/share_ci.py` |
 
 `make_tables.py` reads `<results folder>/*/fad_analysis.json`, `quality.json`, `scores.jsonl`, `speaker_bootstrap.json` and `main/m_curve_clap.json` (for `stage7_local`: `report/speaker_bootstrap.json`, `report/m_curve_clap.json`); rows and contrasts of systems a folder does not contain are skipped. These were produced from the fadtk embeddings (CLAP, EnCodec 48 kHz, VGGish; several GB, not included) by:
 
@@ -51,6 +52,8 @@ Requires [uv](https://docs.astral.sh/uv/). CPU versions used: Python 3.13.5 with
 | `report/m_curve_clap.json` (measurement check, Fig. 2a) | `python report/m_curve.py <main fadin root> m_curve_clap.json` |
 | `stage7_local/main/lsd_nvsr.json` (LSD under the AudioSR/NVSR definition, Section 3 Setup) | `python report/lsd_nvsr.py <main fadin root> out.json --systems sinc16k flashsr mfsr asr_g35_s0 asr_g35_s1 asr_g35_mean2 asr_g35_mean4 asr_g35_mean8 asr_g35_magmean8 alt` |
 | `stage7_local/paper_protocol.json` (baseline check under the published protocol: NVSR test speakers p360–p376, s5, first 10 mic1 files each from VCTK 0.92) | GPU: `python stage7/src/stage7_paper_protocol.py --test-dir <80 flac> --out <dir> --samples 2` (AudioSR env) |
+| `report/baseline_gap.json` (baseline check: where the LSD gap lies; level, alignment, silent frames, low band) | `python report/baseline_gap.py <80 reference flac> <paper_protocol out>/wav report/baseline_gap.json` (AudioSR env, CPU) |
+| `report/gt_mel_anchor.json` (baseline check: AudioSR Table 1 GT-Mel row, reference mel through the public vocoder) | `python report/gt_mel_anchor.py <80 reference flac> report/gt_mel_anchor.json` (AudioSR env, CPU) |
 | `report/clap_pr.json` (CLAP precision/recall) | `python report/clap_pr.py <main fadin root> clap_pr.json` |
 
 The sweep uses only the 150 references of its clips. An earlier sweep analysis had used a reference folder that still held the embeddings of all 500 clips; every sweep number in the report was recomputed with the 150 matching references (`report/fad_analysis.py` loads every system by the reference's file names, so a reference folder that does not match the systems now fails instead of silently enlarging the reference).
