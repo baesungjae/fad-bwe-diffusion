@@ -1,4 +1,4 @@
-"""Print every number of the report (Table 1, E1-E4) from the analysis JSONs, with the report's names and rounding.
+"""Print every number of the report (Tables 1-2, Results 1-4) from the analysis JSONs, with the report's names and rounding.
 
 Usage (from the repo root): python report/make_tables.py [results folder, default stage7_local_5090b]
 Listening numbers: python listening/analyze.py
@@ -86,7 +86,7 @@ def lsd_check():
 
 
 def e1(fa):
-    print("\n== E1")
+    print("\n== Measurement check (pitfall i) and tolerance T")
     m = load(f"{LOC}/main/m_curve_clap.json" if (R / LOC / "main/m_curve_clap.json").exists() else "report/m_curve_clap.json")["fit"]
     print(f"m-curve gen-gen intercept {m['gen_gen']['intercept']:.1e} slope {m['gen_gen']['slope']:.3f}; "
           f"gen-ref intercept {m['gen_ref']['intercept']:.4f}")
@@ -104,7 +104,7 @@ def e1(fa):
 
 
 def e2(fa):
-    print("\n== E2")
+    print("\n== Embedding checks (not in the report)")
     for label, m, d, a, b in (("VGGish sinc - magmean8", "vggish", 3, "sinc16k", "asr_g35_magmean8"),
                               ("EnCodec control - FlashSR", "encodec-emb-48k", 2, "alt", "flashsr"),
                               ("EnCodec control - sinc", "encodec-emb-48k", 2, "alt", "sinc16k"),
@@ -121,7 +121,7 @@ def e2(fa):
 
 
 def e3():
-    print("\n== E3 (150 clips, 6 speakers)")
+    print("\n== Result 1 (150 clips, 6 speakers; and 500 clips)")
     rows = [json.loads(line) for line in (R / LOC / "gsweep/scores.jsonl").open()]
     for r in CFG:
         single = np.mean([np.mean([x["scores"][f"asr_{r}_s{j}"]["lsd_full"] for j in range(8)]) for x in rows])
@@ -141,7 +141,7 @@ def e3():
 
 
 def e4():
-    print("\n== E4 (ratio = (F(s0att) - F(s0rt)) / Delta_rt, reported when |Delta_rt| > 2T and its sign is the same in every LOSO fold)")
+    print("\n== Result 3 (ratio = (F(s0att) - F(s0rt)) / Delta_rt, reported when |Delta_rt| > 2T and its sign is the same in every LOSO fold)")
     for root, runs in (("slm_main", ["g35"]), ("slm_main50", ["g50"]), ("slm_gsweep", list(CFG))):
         a = load(f"{LOC}/{root}/fad_analysis.json")["models"]
         qual = load(f"{LOC}/{root}/quality.json")
@@ -172,7 +172,7 @@ def e4():
 
 
 def e4_env():
-    print("\n== E4 band-wise (post-hoc; one gain per 1 kHz band above 8 kHz, stage7_envelope.py; T from slm_main / slm_main50)")
+    print("\n== Result 3 band-wise (post-hoc; one gain per 1 kHz band above 8 kHz, stage7_envelope.py; T from slm_main / slm_main50)")
     a = load(f"{LOC}/slm_main50/fad_analysis_env.json" if (R / LOC / "slm_main50/fad_analysis_env.json").exists() else f"{LOC}/slm_main50/fad_analysis.json")["models"]
     Troot = {"g35": "slm_main", "g50": "slm_main50"}
     for name, m, d in (("CLAP", "clap-laion-audio", 4), ("EnCodec", "encodec-emb-48k", 2)):
@@ -209,6 +209,18 @@ def calib():
                   f"rho_ss {h['corr_between_samples']:.2f}  high-band level {h['energy_ratio_db']:+.1f} dB")
 
 
+def result4():
+    print("\n== Result 4 (report/clap_pr_jk.json; CLAP, k = 3; predictions in report/PLAN_result4.md; paired speaker jackknife)")
+    d = load("report/clap_pr_jk.json")
+    jk = lambda e: fmt_ci([e["value"]] + e["ci95"], 3)
+    for g, r in d["runs"].items():
+        for pool in ("frames", "clipmean"):
+            for m in ("precision", "recall"):
+                c = {k: r["changes"][f"{pool}_{m}_{k}"] for k in ("s0", "avg_minus_s0", "s1_minus_s0")}
+                print(f"CFG {CFG[g]} {pool} {m}: single {c['s0']['value']:.3f}  average - single {jk(c['avg_minus_s0'])}  "
+                      f"sample 1 - sample 0 {jk(c['s1_minus_s0'])}")
+    print("P2 single-sample precision, CFG 5.0 - 3.5:", jk(d["p2_s0_precision_g50_minus_g35"]))
+
 if __name__ == "__main__":
     fa = table1()
     lsd_check()
@@ -218,3 +230,4 @@ if __name__ == "__main__":
     e4()
     e4_env()
     calib()
+    result4()

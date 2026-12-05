@@ -15,14 +15,14 @@ Report: [`report_en.pdf`](report_en.pdf).
 | `stage7_local_5090/` | A rerun of the original runs on one RTX 5090 without batching, and the bf16/batching check |
 | `report/` | FAD/FAD∞ implementation, analyses, figures and the script that prints every number of the report |
 | `listening/` | Blind A/B listening answers, trial metadata and the analysis script |
-| `prereg/` | The E4 decision rule as written before the level-matched results were computed (verbatim excerpt of the analysis plan, with timestamps) |
+| `prereg/` | The Result 3 decision rule as written before the level-matched results were computed (verbatim excerpt of the analysis plan, with timestamps) |
 | `env/` | `pip freeze` of the two GPU environments (AudioSR; fadtk + scoring) |
 
-Subfolders of `stage7_local*/`: `main/` = 500 clips (20 speakers) at CFG scale 3.5 (Table 1, E1, E2); `gsweep/` = CFG-scale sweep 1.0/2.0/3.5/5.0 on 150 clips (6 speakers) (E2(3), E3); `slm_gsweep/`, `slm_main/`, `slm_main50/` = 8 seeds and the level-matched control for the sweep and the 500-clip runs at CFG 3.5 and 5.0 (E1 tolerance T, E3, E4).
+Subfolders of `stage7_local*/`: `main/` = 500 clips (20 speakers) at CFG scale 3.5 (Table 1, measurement check); `gsweep/` = CFG-scale sweep 1.0/2.0/3.5/5.0 on 150 clips (6 speakers) (Results 1–2); `slm_gsweep/`, `slm_main/`, `slm_main50/` = 8 seeds and the level-matched control for the sweep and the 500-clip runs at CFG 3.5 and 5.0 (tolerance T, Results 1 and 3).
 
 ## Report sections and script labels
 
-The report is organized around one question (does FAD follow the high-band energy of averaged samples?). `report/make_tables.py` keeps the earlier labels: E1 = *Measurement check*, E3 = *Result 1* and the calibration check of *Result 2*, E4 = *Result 3* (Table 2). E2 (embedding blind spots: VGGish, baselines, negative control) and the full Table 1 with baselines are no longer in the report but are still printed by `make_tables.py`.
+The report asks one question (when does FAD∞ prefer the 8-sample waveform average to a single sample, and what does the preference track?) and tests H1–H3 in Results 1–4. Section headings printed by `report/make_tables.py` use the report's names. The embedding checks (VGGish, baselines, negative control) and the full Table 1 with baselines are no longer in the report but are still printed.
 
 ## Regenerate every number, figure and table (CPU, minutes)
 
@@ -30,24 +30,25 @@ Requires [uv](https://docs.astral.sh/uv/). CPU versions used: Python 3.13.5 with
 
 | Report item | Command (from the repository root) |
 |---|---|
-| **All numbers of Table 1 and E1–E4** (names and rounding as in the report) | `uv run --no-project --with-requirements requirements-cpu.txt python report/make_tables.py` (another results folder: add e.g. `stage7_local`) |
-| Listening test (E4: 9:1, p = 0.021; metric agreement; CFG 5.0 3:0) | `cd listening && uv run --no-project python analyze.py` |
+| **All numbers of Tables 1–2 and Results 1–3** (names and rounding as in the report) | `uv run --no-project --with-requirements requirements-cpu.txt python report/make_tables.py` (another results folder: add e.g. `stage7_local`) |
+| Listening test (listener check: 9:1, p = 0.021; metric agreement; CFG 5.0 3:0) | `cd listening && uv run --no-project python analyze.py` |
 | Section 2 numbers, Fig. 1 data (seeds 0–4) | `cd l19 && uv run --no-project --with-requirements ../requirements-cpu.txt python l19_repro.py --out results.json` |
 | Section 2 sensitivity analysis (s/c × k, seeds 0–2) | `cd l19 && uv run --no-project --with-requirements ../requirements-cpu.txt python l19_ablation.py ablation.json` |
 | Fig. 1 and Fig. 2 | `cd report && uv run --no-project --with-requirements ../requirements-cpu.txt python make_figs.py ../figs` (another results folder: `RI039_LOCAL=stage7_local`) |
 | Table 1 distortion metrics and LSD interval (speaker-cluster bootstrap, B = 4000) | `cd report && uv run --no-project --with-requirements ../requirements-cpu.txt python speaker_bootstrap.py ../stage7_local_5090b/main/scores.jsonl ../stage7_local_5090b/speaker_bootstrap.json` |
-| Calibration check (E3: ρ_s0, ρ_ss, spread–skill ratio) | `stage7_local_5090b/{main,gsweep}/posterior.json` |
+| Calibration check (Result 2: ρ_s0, ρ_ss, spread–skill ratio) | `stage7_local_5090b/{main,gsweep}/posterior.json` |
 
 `make_tables.py` reads `<results folder>/*/fad_analysis.json`, `quality.json`, `scores.jsonl`, `speaker_bootstrap.json` and `main/m_curve_clap.json` (for `stage7_local`: `report/speaker_bootstrap.json`, `report/m_curve_clap.json`); rows and contrasts of systems a folder does not contain are skipped. These were produced from the fadtk embeddings (CLAP, EnCodec 48 kHz, VGGish; several GB, not included) by:
 
 | JSON | Command |
 |---|---|
-| `stage7_local/main/fad_analysis.json` (Table 1 FAD∞, E1, E2) | `python report/fad_analysis.py <main fadin root> out.json --models clap-laion-audio encodec-emb-48k vggish --all-systems` |
-| `stage7_local/slm_gsweep/fad_analysis.json` (E3, E4) | `python report/fad_analysis.py <slm gsweep root> out.json --models clap-laion-audio encodec-emb-48k --runs g10 g20 g35 g50` |
-| `stage7_local/slm_main/fad_analysis.json` (E4) | `python report/fad_analysis.py <slm main root> out.json --models clap-laion-audio encodec-emb-48k --runs g35` |
-| `stage7_local/slm_main50/fad_analysis.json` (E3, E4) | `python report/fad_analysis.py <slm main50 root> out.json --models clap-laion-audio encodec-emb-48k --runs g50` |
-| `stage7_local/slm_main50/fad_analysis_env.json` (E4 band-wise, post-hoc) | `python report/fad_analysis.py <slm main50 root> out.json --models clap-laion-audio encodec-emb-48k --runs g35 g50` after `stage7_envelope.py` |
-| `report/m_curve_clap.json` (E1, Fig. 2a) | `python report/m_curve.py <main fadin root> m_curve_clap.json` |
+| `stage7_local/main/fad_analysis.json` (Table 1 FAD∞, measurement check) | `python report/fad_analysis.py <main fadin root> out.json --models clap-laion-audio encodec-emb-48k vggish --all-systems` |
+| `stage7_local/slm_gsweep/fad_analysis.json` (Results 1 and 3) | `python report/fad_analysis.py <slm gsweep root> out.json --models clap-laion-audio encodec-emb-48k --runs g10 g20 g35 g50` |
+| `stage7_local/slm_main/fad_analysis.json` (Result 3) | `python report/fad_analysis.py <slm main root> out.json --models clap-laion-audio encodec-emb-48k --runs g35` |
+| `stage7_local/slm_main50/fad_analysis.json` (Results 1 and 3) | `python report/fad_analysis.py <slm main50 root> out.json --models clap-laion-audio encodec-emb-48k --runs g50` |
+| `stage7_local/slm_main50/fad_analysis_env.json` (Result 3 band-wise, post-hoc) | `python report/fad_analysis.py <slm main50 root> out.json --models clap-laion-audio encodec-emb-48k --runs g35 g50` after `stage7_envelope.py` |
+| `report/clap_pr_jk.json` (Result 4; predictions recorded in `report/PLAN_result4.md` before the run) | `python report/prep_fadin_pr.py --config stage7/configs/stage7_g50main.json`, then `python stage7/src/stage7_fad.py --config stage7/configs/stage7_g50main.json --set 'fad.models=["clap-laion-audio"]' --set fad.scores=false`, then `cd report && python clap_pr_jk.py ../runs/stage7_g50main/fadin clap_pr_jk.json --runs g35 g50` |
+| `report/m_curve_clap.json` (measurement check, Fig. 2a) | `python report/m_curve.py <main fadin root> m_curve_clap.json` |
 | `stage7_local/main/lsd_nvsr.json` (LSD under the AudioSR/NVSR definition, Section 3 Setup) | `python report/lsd_nvsr.py <main fadin root> out.json --systems sinc16k flashsr mfsr asr_g35_s0 asr_g35_s1 asr_g35_mean2 asr_g35_mean4 asr_g35_mean8 asr_g35_magmean8 alt` |
 | `stage7_local/paper_protocol.json` (baseline check under the published protocol: NVSR test speakers p360–p376, s5, first 10 mic1 files each from VCTK 0.92) | GPU: `python stage7/src/stage7_paper_protocol.py --test-dir <80 flac> --out <dir> --samples 2` (AudioSR env) |
 | `report/clap_pr.json` (CLAP precision/recall) | `python report/clap_pr.py <main fadin root> clap_pr.json` |
@@ -66,7 +67,7 @@ Each step runs on one GPU. Run every command from the repository root: `data_dir
 4. Scoring (LSD, SI-SDR, PESQ-WB, CDPAM; our LSD floors window-normalized STFT power at 1e-10, `stage7/src/metrics_baseline.py`) and baselines: `python stage7/src/stage7_score.py baselines|score --config …` (MossFormer2-SR via ClearVoice: set `RI039_CLEARVOICE_DIR`).
 5. FAD embeddings: `python stage7/src/stage7_fad.py --config …`.
 6. Calibration check: `python stage7/src/stage7_posterior.py --config …`.
-7. Seeds and level-matched control (E1 T, E4): `python stage7/src/stage7_seeds_lm.py --config <config> --dst <root> --runs g10 g20 g35 g50`, then fadtk embeddings of `<root>` and `report/fad_analysis.py` as above. The script reads every written file back and records the achieved high-band energy, the change below 8 kHz, gain clamps and clipping in `quality.json` (summarized by `report/make_tables.py`: high-band error at most 0.114 dB (below 0.1 dB except CFG 5.0 on 500 clips), low-band energy change below 0.01 dB, no gain clamps; files with a pre-save peak above 0.999 differ from their round-trip copies by at most two except CFG 5.0 on 500 clips, where single at average energy has 16 vs. 21 and average at single energy 15 vs. 8 of 500).
+7. Seeds and level-matched control (tolerance T, Result 3): `python stage7/src/stage7_seeds_lm.py --config <config> --dst <root> --runs g10 g20 g35 g50`, then fadtk embeddings of `<root>` and `report/fad_analysis.py` as above. The script reads every written file back and records the achieved high-band energy, the change below 8 kHz, gain clamps and clipping in `quality.json` (summarized by `report/make_tables.py`: high-band error at most 0.114 dB (below 0.1 dB except CFG 5.0 on 500 clips), low-band energy change below 0.01 dB, no gain clamps; files with a pre-save peak above 0.999 differ from their round-trip copies by at most two except CFG 5.0 on 500 clips, where single at average energy has 16 vs. 21 and average at single energy 15 vs. 8 of 500).
 
 Batched sampling (used for `stage7_local_5090b/`): add `--set 'audiosr.sampler="own"' --set audiosr.batch_size=8` to each generation command. Each batch element re-seeds exactly as in the one-sample-per-call path, so the samples equal those of AudioSR's own `generate_batch` up to batched-kernel rounding (waveform SNR about 110 dB in our check). The CPU-heavy scoring can be split with `stage7_score.py score --shard i/n` and merged with `stage7_score.py merge` (identical output).
 
