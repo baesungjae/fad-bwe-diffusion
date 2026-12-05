@@ -1,4 +1,4 @@
-"""E4: blind A/B preference test. Reproduces the counts, two-sided sign tests (ties excluded) and per-trial
+"""Listener check: A/B preference test by the author (order hidden per trial, hypotheses known). Reproduces the counts, two-sided sign tests (ties excluded) and per-trial
 agreement of reference-based metrics with the listener. Inputs: answers (<set>.json, A = single sample,
 B = average after unblinding) and per-trial metadata with metrics (items_<set>.json).
 Usage: python analyze.py   (from this directory)"""

@@ -14,7 +14,7 @@ Report: [`report_en.pdf`](report_en.pdf).
 | `stage7_local/` | The original runs (GTX 1080 Ti, RTX 2080 Ti), which also include FlashSR, MossFormer2-SR and VGGish (not in the report) |
 | `stage7_local_5090/` | A rerun of the original runs on one RTX 5090 without batching, and the bf16/batching check |
 | `report/` | FAD/FAD∞ implementation, analyses, figures and the script that prints every number of the report |
-| `listening/` | Blind A/B listening answers, trial metadata and the analysis script |
+| `listening/` | A/B listening by the author (order hidden per trial, hypotheses known; anecdotal): answers, trial metadata and the analysis script |
 | `prereg/` | The Result 3 decision rule as written before the level-matched results were computed (verbatim excerpt of the analysis plan, with timestamps) |
 | `env/` | `pip freeze` of the two GPU environments (AudioSR; fadtk + scoring) |
 
