@@ -112,7 +112,7 @@ def e1(fa):
 
 
 def e2(fa):
-    print("\n== Embedding checks (operating-point comparison used in report Result 1; rest not in the report)")
+    print("\n== Embedding checks (operating-point comparison used in Result 1; rest not in the report)")
     for label, m, d, a, b in (("VGGish sinc - magmean8", "vggish", 3, "sinc16k", "asr_g35_magmean8"),
                               ("EnCodec control - FlashSR", "encodec-emb-48k", 2, "alt", "flashsr"),
                               ("EnCodec control - sinc", "encodec-emb-48k", 2, "alt", "sinc16k"),
@@ -129,7 +129,7 @@ def e2(fa):
 
 
 def e3():
-    print("\n== Report Result 1 (150 clips, 6 speakers; and 500 clips)")
+    print("\n== Result 1 (150 clips, 6 speakers; and 500 clips)")
     rows = [json.loads(line) for line in (R / LOC / "gsweep/scores.jsonl").open()]
     for r in CFG:
         single = np.mean([np.mean([x["scores"][f"asr_{r}_s{j}"]["lsd_full"] for j in range(8)]) for x in rows])
@@ -149,7 +149,7 @@ def e3():
 
 
 def e4():
-    print("\n== Supplement S1, energy-swap control (recorded T rule uses the z intervals of the plan; ratio = (F(s0att) - F(s0rt)) / Delta_rt, reported when |Delta_rt| > 2T and its sign is the same in every LOSO fold)")
+    print("\n== Result 3, energy-swap control (recorded T rule uses the z intervals of the plan; ratio = (F(s0att) - F(s0rt)) / Delta_rt, reported when |Delta_rt| > 2T and its sign is the same in every LOSO fold)")
     for root, runs in (("slm_main", ["g35"]), ("slm_main50", ["g50"]), ("slm_gsweep", list(CFG))):
         a = load(f"{LOC}/{root}/fad_analysis.json")["models"]
         qual = load(f"{LOC}/{root}/quality.json")
@@ -180,7 +180,7 @@ def e4():
 
 
 def e4_env():
-    print("\n== Supplement S1 band-wise (post-hoc; one gain per 1 kHz band above 8 kHz, stage7_envelope.py; T from slm_main / slm_main50)")
+    print("\n== Result 3 band-wise (post-hoc; one gain per 1 kHz band above 8 kHz, stage7_envelope.py; T from slm_main / slm_main50)")
     a = load(f"{LOC}/slm_main50/fad_analysis_env.json" if (R / LOC / "slm_main50/fad_analysis_env.json").exists() else f"{LOC}/slm_main50/fad_analysis.json")["models"]
     Troot = {"g35": "slm_main", "g50": "slm_main50"}
     for name, m, d in (("CLAP", "clap-laion-audio", 4), ("EnCodec", "encodec-emb-48k", 2)):
@@ -208,7 +208,7 @@ def e4_env():
 
 
 def calib():
-    print("\n== Supplement S2, calibration above 8 kHz (stage7_posterior.py; ratio = summed spread / summed K-corrected MSE of the mean)")
+    print("\n== Result 2, calibration above 8 kHz (stage7_posterior.py; ratio = summed spread / summed K-corrected MSE of the mean)")
     for root, runs in (("main", ["g35"]), ("gsweep", list(CFG))):
         d = load(f"{LOC}/{root}/posterior.json")["runs"]
         for r in runs:
@@ -220,7 +220,7 @@ def calib():
 def result4():
     for f, name, plan in (("clap_pr_jk.json", "CLAP", "PLAN_result4.md"),
                           ("encodec_pr_jk.json", "EnCodec, every 150th frame", "PLAN_result4_encodec.md")):
-        print(f"\n== Report Result 2 / Table 2 (t19 intervals; report/{f}; {name}, k = 3; predictions in report/{plan}; paired speaker jackknife)")
+        print(f"\n== Result 4 / Table 3 (t19 intervals; report/{f}; {name}, k = 3; predictions in report/{plan}; paired speaker jackknife)")
         d = load(f"report/{f}")
         jk = lambda e: fmt_ci([e["value"], e["value"] - TQ[19] * e["jk_se"], e["value"] + TQ[19] * e["jk_se"]], 3)  # noqa: E731
         for g, r in d["runs"].items():
@@ -238,7 +238,7 @@ def result5():
     tq = load("report/heldout/lsd_jk.json")["runs"]["g35"]["s0"]["t_quantile"]  # t7, computed with scipy in lsd_jk.py
     tci = lambda e: fmt_ci([e["value"], e["value"] - tq * e["jk_se"], e["value"] + tq * e["jk_se"]], 3)  # noqa: E731
     lci = lambda e: fmt_ci([e["value"]] + e["ci95"], 3)  # noqa: E731
-    print("\n== Report Result 3 (held-out speakers p360-p376 and s5, 8 x 25 clips; predictions in report/PLAN_heldout.md; t7 intervals)")
+    print("\n== Result 5 (held-out speakers p360-p376 and s5, 8 x 25 clips; predictions in report/PLAN_heldout.md; t7 intervals)")
     fa = load("report/heldout/fad_analysis.json")["models"]
     for m, name in (("clap-laion-audio", "CLAP"), ("encodec-emb-48k", "EnCodec")):
         for g in ("g35", "g50"):

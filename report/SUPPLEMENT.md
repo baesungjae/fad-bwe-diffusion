@@ -1,12 +1,11 @@
 # Supplement to the report
 
-The four-page report keeps one question and one line of evidence. This file holds the secondary analyses and the
-details the report points to. Every number here is printed by `python report/make_tables.py` (section names in
+This file collects the details behind the report's Results 1-3 and its baseline check. Every number here is printed by `python report/make_tables.py` (section names in
 brackets) or `python report/share_ci.py`. All intervals are paired leave-one-speaker-out jackknife 95% intervals with
 the t quantile on (speakers - 1) degrees of freedom: t19 for the 20 main speakers, t7 for the 8 held-out speakers,
 t5 for the 6-speaker sweep (descriptive).
 
-## S1. Energy-swap control [Supplement S1; share_ci.py]
+## S1. Energy-swap control (report Result 3) [Result 3; share_ci.py]
 
 Question: averaging removes high-band energy (single samples sit +5.2 dB above the reference above 8 kHz at CFG 5.0,
 and averaging lowers that by 3.6-4.0 dB). Does band energy alone explain the averaging effect on FAD-infinity?
@@ -45,7 +44,7 @@ speaker half-widths (about 0.004), so the rule could reject but never return "eq
 interval lies outside [-T, T]. The rule is dated in the text only (the repository was created afterwards). The shares
 above are the post-hoc replacement.
 
-## S2. High-band calibration [Supplement S2]
+## S2. High-band calibration (report Result 2) [Result 2]
 
 Above 8 kHz, sample-reference waveform correlation is |rho_s0| <= 0.001 at every CFG scale, while sample-sample
 correlation is rho_ss = 0.32-0.39. Exact posterior draws satisfy rho_s0 = rho_ss in expectation and a spread-skill ratio
@@ -66,7 +65,7 @@ was not tested. Two caveats: the seed also picks AudioSR's random input low-pass
 under 8 nearby conditions, not one; and the 3.6-4.0 dB drop from averaging is about what averaging 8 signals with
 pairwise correlation 0.35 predicts (10 log10((1 + 7 x 0.35)/8) = -3.6 dB).
 
-## S3. CFG sweep and operating point [Report Result 1; Embedding checks]
+## S3. CFG sweep and operating point (report Result 1) [Result 1; Embedding checks]
 
 150 clips, 6 speakers. LSD single -> 8-sample average: 0.531 -> 0.509 (CFG 1.0) ... 0.587 -> 0.543 (CFG 5.0). CLAP
 Delta is positive at CFG 1.0-2.0, its interval includes zero at 3.5, and it is negative at 5.0. The average at CFG 5.0
