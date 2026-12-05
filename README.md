@@ -22,7 +22,7 @@ Subfolders of `stage7_local*/`: `main/` = 500 clips (20 speakers) at CFG scale 3
 
 ## Report sections and script labels
 
-The report asks one question (does FAD∞'s choice between a single sample and the 8-sample waveform average depend on the CFG scale, and why?) and tests one hypothesis (FAD∞ prefers the average where single samples lose precision). Report Result 1 (exploratory CFG sweep and 500-clip flip) is printed under `make_tables.py` sections "Result 1" and, for its energy sentence, "Result 3"; report Result 2 (precision–recall on the same speakers, Table 2) is section "Result 4"; report Result 3 (prospective held-out test, predictions in `report/PLAN_heldout.md` committed before generation) is section "Result 5". The energy-swap control, calibration check, sweep details, baseline details, listening pilot and statistics notes are in `report/SUPPLEMENT.md`. All intervals use the t quantile on (speakers − 1) degrees of freedom.
+The report asks one question (does FAD∞'s choice between a single sample and the 8-sample waveform average depend on the CFG scale, and why?) and tests one hypothesis (FAD∞ prefers the average where single samples lose precision). `report/make_tables.py` prints its sections under the report's names ("Report Result 1/2/3") and the supplement's ("Supplement S1/S2"); `report/SUPPLEMENT.md` holds the energy-swap control, calibration check, sweep details, baseline details, listening pilot and statistics notes. Predictions for report Result 3 are in `report/PLAN_heldout.md`, committed before generation. All intervals use the t quantile on (speakers − 1) degrees of freedom.
 
 ## Regenerate every number, figure and table (CPU, minutes)
 

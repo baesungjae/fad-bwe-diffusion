@@ -26,3 +26,5 @@ The seed-to-seed changes are reported next to each averaging change as its scale
 - P3 supported: dR at CFG 3.5 = -0.017 [-0.034, -0.001].
 Seed-to-seed changes are at most 0.006 in absolute value, and all their intervals contain zero. The CFG 3.5 values repeat the
 development run (+0.018, -0.017). Not predicted: averaging also raises recall at CFG 5.0, +0.042 [+0.023, +0.062].
+
+Note (added with the report restructure): the report now uses t19 intervals everywhere. Under t19, P3 is -0.017 [-0.035, +0.001] and is reported as not supported; the z = 1.96 verdict above is kept as originally recorded.
