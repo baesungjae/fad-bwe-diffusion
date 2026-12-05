@@ -96,3 +96,6 @@ trials (9 ties) at CFG 5.0 (against FAD-infinity). No perceptual claim is made i
 The analysis scripts first printed normal-quantile (z = 1.96) intervals; the report and `make_tables.py` now use the t
 quantile everywhere. The only conclusion this changes is P3 (CLAP recall at CFG 3.5, -0.017 [-0.035, +0.001]), which
 is therefore reported as not supported. No multiplicity correction is applied to the exploratory cells.
+
+## Note on commit history
+The public mirror was created after development, so `report/PLAN_result4.md` and `report/PLAN_result4_encodec.md` appear there in the same commits as their results; their recorded order (plan f9b1e6d at 06:44 before results cfeadda at 10:56; plan 9eaf800 at 12:01 before results 0dd8cc4 at 13:45, all 2026-12-05 KST) is in the development repository. `report/PLAN_heldout.md` was pushed to the public mirror before generation (643d03c, 14:53) and its results afterwards (17051d5, 17:46).
