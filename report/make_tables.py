@@ -1,4 +1,4 @@
-"""Print every number of the report (Tables 1-2, Results 1-4) from the analysis JSONs, with the report's names and rounding.
+"""Print every number of the report and report/SUPPLEMENT.md from the analysis JSONs, with the report's names and rounding.
 
 Usage (from the repo root): python report/make_tables.py [results folder, default stage7_local_5090b]
 Listening numbers: python listening/analyze.py
@@ -19,11 +19,20 @@ def load(p):
     return json.loads((R / p).read_text())
 
 
+# two-sided 95% t quantiles on (speakers - 1) d.f. (scipy.stats.t.ppf(0.975, df)); every interval in the report uses them
+TQ = {5: 2.5706, 7: 2.3646, 19: 2.0930}
+
+
 def ci(full, loso):
     loso = np.asarray(loso, float)
     n = len(loso)
     se = np.sqrt((n - 1) / n * np.sum((loso - loso.mean()) ** 2))
-    return full, full - 1.96 * se, full + 1.96 * se
+    return full, full - TQ[n - 1] * se, full + TQ[n - 1] * se
+
+
+def tci(q):
+    """t interval of a stored jackknife entry (value + loso)."""
+    return ci(q["value"], q["loso"])
 
 
 def fmt(x, d):
@@ -56,9 +65,8 @@ def table1():
     print("caption: CLAP N=2 - single", fmt_ci(d("asr_g35_mean2", "asr_g35_s0"), 4))
     print("caption: CLAP N=4 - single", fmt_ci(d("asr_g35_mean4", "asr_g35_s0"), 4))
     print("caption: CLAP N=8 - single", fmt_ci(d("asr_g35_mean8", "asr_g35_s0"), 4))
-    b = boot["asr_g35_mean8"]["lsd_full"]
-    print(f"caption: LSD N=8 - single {fmt(b['diff_vs_sample'], 3)} [{fmt(b['diff_ci'][0], 3)}, {fmt(b['diff_ci'][1], 3)}]"
-          " (speaker-cluster bootstrap)")
+    b = load("report/r500/lsd_jk.json")["runs"]["g35"]["avg_minus_s0"]
+    print(f"caption: LSD N=8 - single {fmt_ci([b['value']] + b['ci95'], 3)} (speaker jackknife, t19; report/r500/lsd_jk.json)")
     return fa
 
 
@@ -136,7 +144,7 @@ def e3():
         a = load(f"{LOC}/{root}/fad_analysis.json")["models"]
         for name, m, d in (("CLAP", "clap-laion-audio", 4), ("EnCodec", "encodec-emb-48k", 2)):
             q = a[m]["runs"][r]["delta_orig"]
-            print(f"{name} 500 clips CFG {CFG[r]} Delta", fmt_ci((q["value"], *q["ci95"]), d),
+            print(f"{name} 500 clips CFG {CFG[r]} Delta", fmt_ci(tci(q), d),
                   f" LOSO sign same {q['loso_sign_same']}/{len(q['loso'])}")
 
 
@@ -214,7 +222,7 @@ def result4():
                           ("encodec_pr_jk.json", "EnCodec, every 150th frame", "PLAN_result4_encodec.md")):
         print(f"\n== Result 4 (report/{f}; {name}, k = 3; predictions in report/{plan}; paired speaker jackknife)")
         d = load(f"report/{f}")
-        jk = lambda e: fmt_ci([e["value"]] + e["ci95"], 3)  # noqa: E731
+        jk = lambda e: fmt_ci([e["value"], e["value"] - TQ[19] * e["jk_se"], e["value"] + TQ[19] * e["jk_se"]], 3)  # noqa: E731
         for g, r in d["runs"].items():
             for pool in ("frames", "clipmean"):
                 for m in ("precision", "recall"):

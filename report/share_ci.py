@@ -19,12 +19,17 @@ def ratio_ci(num, den):
     loso = np.asarray(num["loso"], float) / np.asarray(den["loso"], float)
     n = len(loso)
     se = float(np.sqrt((n - 1) / n * np.sum((loso - loso.mean()) ** 2)))
-    return v, v - 1.96 * se, v + 1.96 * se
+    tq = {5: 2.5706, 19: 2.0930}[n - 1]  # 95% t quantile on (speakers - 1) d.f.
+    return v, v - tq * se, v + tq * se
 
 
 def show(label, num, den):
     v, lo, hi = ratio_ci(num, den)
-    lo_d, hi_d = den["ci95"]
+    dl = np.asarray(den["loso"], float)
+    k = len(dl)
+    se_d = float(np.sqrt((k - 1) / k * np.sum((dl - dl.mean()) ** 2)))
+    tq = {5: 2.5706, 19: 2.0930}[k - 1]
+    lo_d, hi_d = den["value"] - tq * se_d, den["value"] + tq * se_d
     flag = "" if lo_d > 0 or hi_d < 0 else "  (Delta_rt interval contains 0: not interpretable)"
     print(f"{label}: share {100 * v:.0f}% [{100 * lo:.0f}%, {100 * hi:.0f}%]{flag}")
 

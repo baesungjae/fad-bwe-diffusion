@@ -22,7 +22,7 @@ Subfolders of `stage7_local*/`: `main/` = 500 clips (20 speakers) at CFG scale 3
 
 ## Report sections and script labels
 
-The report asks one question (across CFG scales, when does FAD∞ prefer the 8-sample waveform average to a single sample, and what embedding-space property co-varies with that preference?), examines an exploratory CFG sweep, calibration check, and level-matched energy control in Results 1–3, runs a pre-committed precision–recall replication on overlapping data in Result 4, and a prospective test on 8 held-out speakers (predictions in `report/PLAN_heldout.md`, committed before generation) in Result 5. Section headings printed by `report/make_tables.py` use the report's names. The embedding checks (VGGish, baselines, negative control) and the full Table 1 with baselines are no longer in the report but are still printed.
+The report asks one question (does FAD∞'s choice between a single sample and the 8-sample waveform average depend on the CFG scale, and why?) and tests one hypothesis (FAD∞ prefers the average where single samples lose precision). Report Result 1 (exploratory CFG sweep and 500-clip flip) is printed under `make_tables.py` sections "Result 1" and, for its energy sentence, "Result 3"; report Result 2 (precision–recall on the same speakers, Table 2) is section "Result 4"; report Result 3 (prospective held-out test, predictions in `report/PLAN_heldout.md` committed before generation) is section "Result 5". The energy-swap control, calibration check, sweep details, baseline details, listening pilot and statistics notes are in `report/SUPPLEMENT.md`. All intervals use the t quantile on (speakers − 1) degrees of freedom.
 
 ## Regenerate every number, figure and table (CPU, minutes)
 
@@ -30,7 +30,7 @@ Requires [uv](https://docs.astral.sh/uv/). CPU versions used: Python 3.13.5 with
 
 | Report item | Command (from the repository root) |
 |---|---|
-| **All numbers of Tables 1–3 and Results 1–5** (names and rounding as in the report) | `uv run --no-project --with-requirements requirements-cpu.txt python report/make_tables.py` (another results folder: add e.g. `stage7_local`) |
+| **All numbers of the report and `report/SUPPLEMENT.md`** (rounding as in the report) | `uv run --no-project --with-requirements requirements-cpu.txt python report/make_tables.py` (another results folder: add e.g. `stage7_local`) |
 | Listening test (listener check: 9:1, p = 0.021; metric agreement; CFG 5.0 3:0) | `cd listening && uv run --no-project python analyze.py` |
 | Section 2 numbers, Fig. 1 data (seeds 0–4) | `cd l19 && uv run --no-project --with-requirements ../requirements-cpu.txt python l19_repro.py --out results.json` |
 | Section 2 sensitivity analysis (s/c × k, seeds 0–2) | `cd l19 && uv run --no-project --with-requirements ../requirements-cpu.txt python l19_ablation.py ablation.json` |
