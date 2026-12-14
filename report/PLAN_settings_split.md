@@ -51,7 +51,7 @@ EnCodec and the spread term tr(S_s) are reported as exploratory, without predict
 
 ## Outcome (appended 2026-12-14 after both runs; text above unchanged)
 
-Compute: 2x RTX 2080 Ti, about 2.6 GPU-h (sweep 9 runs x 160 outputs, EnCodec embeddings of the 500-clip
+Compute: 2x RTX 2080 Ti, 3.0 GPU-h by job wall time (corrected from an earlier estimate of 2.6; sweep 9 runs x 160 outputs, EnCodec embeddings of the 500-clip
 runs); split on CPU. Files: `report/baseline_settings.json`, `report/fad_split.json`.
 
 A. Raw LSD (default 1.363; published 0.82). Difference to default with paired t_7 interval, gap closed g:
