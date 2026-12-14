@@ -48,3 +48,39 @@ Predictions (supported if the 95% t_19 interval excludes zero in the predicted d
 - S2 (CLAP, CFG 3.5): Delta_C > 0.
 
 EnCodec and the spread term tr(S_s) are reported as exploratory, without predictions.
+
+## Outcome (appended 2026-12-14 after both runs; text above unchanged)
+
+Compute: 2x RTX 2080 Ti, about 2.6 GPU-h (sweep 9 runs x 160 outputs, EnCodec embeddings of the 500-clip
+runs); split on CPU. Files: `report/baseline_settings.json`, `report/fad_split.json`.
+
+A. Raw LSD (default 1.363; published 0.82). Difference to default with paired t_7 interval, gap closed g:
+
+| Run | LSD | Diff [95% CI] | g |
+|---|---|---|---|
+| cfg1 | 1.352 | -0.011 [-0.041, +0.020] | 2% |
+| cfg2 | 1.350 | -0.013 [-0.029, +0.003] | 2% |
+| cfg5 | 1.377 | +0.015 [-0.008, +0.037] | -3% |
+| steps100 | 1.355 | -0.007 [-0.015, +0.000] | 1% |
+| steps200 | 1.352 | -0.010 [-0.024, +0.003] | 2% |
+| eta0 | 1.377 | +0.015 [+0.002, +0.027] | -3% |
+| cheby | 1.345 | -0.018 [-0.030, -0.005] | 3% |
+| combo (CFG 2, 200 steps, eta 1, cheby1) | 1.338 | -0.025 [-0.036, -0.013] | 5% |
+
+Every run has g < 0.2: settings in this range do not explain the gap (prediction held). The fixed Chebyshev filter
+and the combination help measurably but close at most 5% of it.
+
+B. Averaging effect Delta = average - single, FAD-inf terms, t_19 intervals:
+
+| Embedding, CFG | Delta FAD | Delta M (mean) | Delta C (cov) | Delta tr(S_s) |
+|---|---|---|---|---|
+| CLAP 3.5 | +0.0079 [+0.0036, +0.0122] | +0.0057 [+0.0022, +0.0092] | +0.0021 [+0.0009, +0.0034] | -0.015 [-0.018, -0.012] |
+| CLAP 5.0 | -0.0142 [-0.0192, -0.0092] | -0.0110 [-0.0153, -0.0067] | -0.0033 [-0.0042, -0.0023] | -0.013 [-0.016, -0.009] |
+| EnCodec 3.5 | +0.056 [-0.124, +0.236] | -0.056 [-0.076, -0.035] | +0.112 [-0.052, +0.276] | -5.4 [-6.0, -4.8] |
+| EnCodec 5.0 | -0.486 [-0.770, -0.202] | -0.125 [-0.156, -0.093] | -0.361 [-0.624, -0.099] | -7.5 [-8.5, -6.5] |
+
+S1 supported (CLAP, CFG 5.0, Delta M < 0). S2 supported (CLAP, CFG 3.5, Delta C > 0). But the hypothesis behind them
+holds only in part: in CLAP the mean term carries most of the effect at both scales (72% of the loss at 3.5, 77% of the
+gain at 5.0), so at 3.5 averaging also moves the outputs away from the reference, not only removes spread. Averaging
+shrinks the spread tr(S_s) in every case. In EnCodec the mean term falls at both scales and the covariance term
+decides the sign.
