@@ -220,7 +220,7 @@ def calib():
 def result4():
     for f, name, plan in (("clap_pr_jk.json", "CLAP", "PLAN_result4.md"),
                           ("encodec_pr_jk.json", "EnCodec, every 150th frame", "PLAN_result4_encodec.md")):
-        print(f"\n== Result 4 / Table 3 (t19 intervals; report/{f}; {name}, k = 3; predictions in report/{plan}; paired speaker jackknife)")
+        print(f"\n== Result 4 / Table 2 (t19 intervals; report/{f}; {name}, k = 3; predictions in report/{plan}; paired speaker jackknife)")
         d = load(f"report/{f}")
         jk = lambda e: fmt_ci([e["value"], e["value"] - TQ[19] * e["jk_se"], e["value"] + TQ[19] * e["jk_se"]], 3)  # noqa: E731
         for g, r in d["runs"].items():
