@@ -14,6 +14,10 @@ per speaker then over speakers. The unprocessed input is scored the same way (pr
 "Unprocessed" row).
 
 Usage: python stage7_paper_protocol.py --test-dir <dir of 80 flac> --out <dir> [--samples 2] [--model speech|basic]
+         [--guidance 3.5] [--steps 50] [--eta 1.0] [--filter cheby1]
+--filter fixes the type of AudioSR's own condition low-pass (the library draws it from butter/cheby1/ellip/bessel with
+np.random right after seed_everything); we take, per file, the smallest seed >= the default seed whose draw is that
+type, so the library code is unchanged. The AudioSR paper evaluates with an order-8 Chebyshev pre-filter.
 """
 from __future__ import annotations
 
@@ -33,6 +37,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from stage7_generate import AudioSRSampler  # noqa: E402
 
 SR, CUT, EPS = 48000, 8000.0, 1e-12
+AUDIOSR_FILTERS = ("butter", "cheby1", "ellip", "bessel")  # audiosr.utils.lowpass_filtering_prepare_inference
 
 
 def lp_stft(x):
@@ -62,6 +67,16 @@ def ls_gain(y, x):
     return float(np.dot(a, b) / den) if den > 0 else 1.0
 
 
+def seed_for_filter(ftype, start):
+    """Smallest seed >= start for which AudioSR's draw after seed_everything(seed) picks ftype."""
+    s = start
+    while True:
+        np.random.seed(s)
+        if str(np.random.choice(list(AUDIOSR_FILTERS))) == ftype:
+            return s
+        s += 1
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--test-dir", required=True)
@@ -69,6 +84,10 @@ def main():
     ap.add_argument("--samples", type=int, default=2)
     ap.add_argument("--seed", type=int, default=20261203)
     ap.add_argument("--model", default="speech", help="AudioSR checkpoint: speech (AudioSR-Speech) or basic (AudioSR)")
+    ap.add_argument("--guidance", type=float, default=3.5)
+    ap.add_argument("--steps", type=int, default=50)
+    ap.add_argument("--eta", type=float, default=1.0)
+    ap.add_argument("--filter", choices=AUDIOSR_FILTERS, default=None, help="fix AudioSR's condition low-pass type")
     a = ap.parse_args()
     from stage7_common import cuda_setup  # noqa: PLC0415
     cuda_setup()
@@ -85,7 +104,11 @@ def main():
         for lp_name, lp in (("stft", lp_stft), ("cheby", lp_cheby)):
             x = lp(ref)
             row = {"file": f.name, "speaker": spk, "lowpass": lp_name, "unprocessed": lsd_ssr(x, ref), "samples": []}
-            ys = sampler.sample(x.astype(np.float32), SR, a.samples, a.seed + 1000 * fi, 3.5, 50, 1.0)
+            seed = a.seed + 1000 * fi
+            if a.filter is not None:
+                seed = seed_for_filter(a.filter, seed)
+            row["seed"] = seed
+            ys = sampler.sample(x.astype(np.float32), SR, a.samples, seed, a.guidance, a.steps, a.eta)
             for j in range(a.samples):
                 y = ys[j, :len(ref)].astype(np.float64)
                 if len(y) < len(ref):
@@ -108,7 +131,9 @@ def main():
                 per[r["speaker"]]["raw"].append(s["raw"])
                 per[r["speaker"]]["gain_matched"].append(s["gain_matched"])
         summary[lp_name] = {k: float(np.mean([np.mean(per[s][k]) for s in per])) for k in ("unprocessed", "raw", "gain_matched")}
-    res = {"files": [f.name for f in files], "samples": a.samples, "model": a.model, "summary": summary, "rows": rows,
+    res = {"files": [f.name for f in files], "samples": a.samples, "model": a.model,
+           "settings": {"guidance": a.guidance, "steps": a.steps, "eta": a.eta, "filter": a.filter, "seed": a.seed},
+           "summary": summary, "rows": rows,
            "paper_table1_vctk_8khz": {"AudioSR-Speech": 0.82, "AudioSR": 1.11, "Unprocessed": 4.85, "GT-Mel": 0.64}}
     (out / "paper_protocol.json").write_text(json.dumps(res, indent=1))
     print(json.dumps(summary), flush=True)
