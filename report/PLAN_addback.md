@@ -71,3 +71,13 @@ the speech band hurts". Clipped files per arm: 7-13 of 500.
 Post hoc, no prediction. Arm pnh (`stage7_addback.py --hb-only`): average + d below 8 kHz unchanged + random-phase d
 above 8 kHz with matched energy. If pnh sits near the single sample, the pn penalty came from the speech-band noise and
 the high-band part acts through its amount; if pnh is as bad as pn, its content matters.
+
+### Follow-up outcome (appended after the pnh run)
+
+CLAP FAD-inf of pnh: 0.0299 at CFG 3.5, 0.0467 at 5.0. pnh - average: +0.0076 [+0.0006, +0.0146] (3.5),
++0.0282 [+0.0217, +0.0347] (5.0); pnh - single: +0.0155 [+0.0118, +0.0191], +0.0139 [+0.0109, +0.0169]. EnCodec:
+pnh is the worst arm at CFG 5.0 (1.147) and worse than the single sample at 3.5 (+0.092 [+0.052, +0.133]).
+Randomising the phase only above 8 kHz removes part of the pn penalty (CLAP 0.0435 -> 0.0299 at 3.5) but leaves pnh
+worse than both single and average at both scales: the high-band part acts through its temporal (phase) structure,
+not only its amount. Achieved high-band energy of the random-phase part: median 1.000 of d (5-95%: 0.998-1.000);
+clipped files 22 and 17 of 500.
