@@ -19,7 +19,7 @@ import numpy as np
 import fad_split as S  # sets single-threaded BLAS before numpy is used
 import fadinf as F
 
-ARMS = ("s0", "a75", "a50", "a25", "mean8", "pn")
+ARMS = ("s0", "a75", "a50", "a25", "mean8", "pn", "pnh")
 ALPHA = {"mean8": 0.0, "a25": 0.25, "a50": 0.5, "a75": 0.75, "s0": 1.0}
 
 
@@ -48,7 +48,7 @@ def main():
         ref_full = F.stats(np.concatenate(ref_clips))
         ref_folds = [F.stats(np.concatenate([ref_clips[i] for i in keep])) for keep in folds]
         del ref_clips
-        systems = [f"asr_{r}_{arm}" for r in a.runs for arm in ARMS]
+        systems = [f"asr_{r}_{arm}" for r in a.runs for arm in ARMS if (root / f"asr_{r}_{arm}").is_dir()]
         jobs = [(root, model, s, names, folds, a.R, a.Rj, a.steps, a.min_n, ref_full, ref_folds) for s in systems]
         res = {}
         with ProcessPoolExecutor(a.workers, mp_context=mp.get_context("spawn")) as ex:
@@ -59,10 +59,10 @@ def main():
         nk = len(speakers)
         for run in a.runs:
             g = lambda arm: res[f"asr_{run}_{arm}"]  # noqa: E731
-            q = {"fad": {arm: g(arm)["full"]["fad"] for arm in ARMS}}
+            q = {"fad": {arm: g(arm)["full"]["fad"] for arm in ARMS if f"asr_{run}_{arm}" in res}}
             curve = {ALPHA[arm]: g(arm)["full"]["fad"] for arm in ALPHA}
             q["argmin_alpha"] = min(curve, key=curve.get)
-            for arm in ARMS:
+            for arm in [x for x in ARMS if f"asr_{run}_{x}" in res]:
                 for base in ("mean8", "s0"):
                     if arm == base:
                         continue
