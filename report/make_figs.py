@@ -18,7 +18,7 @@ import matplotlib.pyplot as plt
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 
-plt.rcParams.update({"font.size": 7, "axes.titlesize": 7, "legend.fontsize": 6, "lines.linewidth": 1.1,
+plt.rcParams.update({"font.size": 8, "axes.titlesize": 8, "legend.fontsize": 7, "lines.linewidth": 1.1,
                      "lines.markersize": 3.5, "axes.linewidth": 0.6, "pdf.fonttype": 42})
 C = {"exact": "#222222", "dps": "#d1495b", "pigdm": "#2e86ab", "mean": "#d1495b", "mag": "#edae49", "s": "#2e86ab"}
 
@@ -34,13 +34,13 @@ def fig_l19(out):
     a = ax[0]
     mean = [st.mean(r["fid"] for r in rows if r["m"] == m) for m in ms]
     sd = [st.stdev(r["fid"] for r in rows if r["m"] == m) for m in ms]
-    a.errorbar(ms, mean, yerr=sd, fmt="o-", c="#2e86ab", capsize=2, label="FID (ours, 5 seeds)")
-    a.plot(ms, [64 * 65 / (2 * m) + 128 / m for m in ms], "--", c="0.5", lw=0.8, label=r"$d(d{+}1)/(2m) + 2d/m$")
-    a.plot([100, 200, 500, 1000, 2000, 5000], [22, 11, 4.5, 2.3, 1.1, 0.4], "x", c="#d1495b", ms=5, label="L19 slide")
+    a.errorbar(ms, mean, yerr=sd, fmt="o-", c="#2e86ab", capsize=2, label="ours (5 seeds)")
+    a.plot(ms, [64 * 65 / (2 * m) + 128 / m for m in ms], "--", c="0.5", lw=0.8, label=r"$\frac{d(d+1)}{2m}+\frac{2d}{m}$")
+    a.plot([100, 200, 500, 1000, 2000, 5000], [22, 11, 4.5, 2.3, 1.1, 0.4], "x", c="#d1495b", ms=5, label="slide")
     a.axhline(0, c="k", lw=0.5)
     a.set_xscale("log")
     a.set_xlabel("samples per set $m$")
-    a.set_title("(a) same 64-d Gaussian: FID bias")
+    a.set_title("(a) FID bias, 64-d")
     a.legend(frameon=False, loc="upper right")
     f3 = res["fig3"]
     rng = np.random.default_rng(0)
@@ -56,9 +56,9 @@ def fig_l19(out):
     def s3(k):
         return st.stdev(r[k] for r in r3)
 
-    panels = [("(b) real data", real, None),
-              (f"(c) A drops a mode", A, f"FID {m3('fid_A'):.2f}  P {m3('P_A'):.2f}  R {m3('R_A'):.2f}\nslide 0.93 / 0.98 / 0.71"),
-              (f"(d) B over-dispersed", B, f"FID {m3('fid_B'):.2f}  P {m3('P_B'):.2f}  R {m3('R_B'):.2f}\nslide 0.92 / 0.39 / 0.99")]
+    panels = [("(b) real", real, None),
+              (f"(c) A: mode drop", A, f"FID/P/R {m3('fid_A'):.2f}/{m3('P_A'):.2f}/{m3('R_A'):.2f}\nslide .93/.98/.71"),
+              (f"(d) B: too wide", B, f"FID/P/R {m3('fid_B'):.2f}/{m3('P_B'):.2f}/{m3('R_B'):.2f}\nslide .92/.39/.99")]
     for i, (t, pts, txt) in enumerate(panels):
         a = ax[i + 1]
         if i:
@@ -71,7 +71,7 @@ def fig_l19(out):
         a.set_yticks([])
         a.set_title(t)
         if txt:
-            a.set_xlabel(txt, fontsize=6.4, labelpad=2)
+            a.set_xlabel(txt, fontsize=7.3, labelpad=2)
     fig.tight_layout(pad=0.3, w_pad=0.5)
     fig.savefig(out / "fig_l19.pdf", dpi=300)
 
@@ -83,7 +83,7 @@ def fig_audio(out):
     fig, ax = plt.subplots(1, 3, figsize=(5.5, 1.72))
     a = ax[0]
     ms = [r["m"] for r in mc["rows"]]
-    for key, col, lab in (("gen_gen", C["s"], "sample 0 vs. sample 1"), ("gen_ref", C["mean"], "sample 0 vs. reference")):
+    for key, col, lab in (("gen_gen", C["s"], "sample vs. sample"), ("gen_ref", C["mean"], "sample vs. reference")):
         y = [r[key][0] for r in mc["rows"]]
         e = [r[key][1] for r in mc["rows"]]
         a.errorbar([1 / m for m in ms], y, yerr=e, fmt="o", c=col, capsize=1.5, label=lab)
@@ -94,8 +94,8 @@ def fig_audio(out):
     a.set_ylabel("CLAP FAD")
     a.set_xlim(0, 0.021)
     a.set_ylim(0, 0.032)
-    a.set_title("(a) AudioSR: FAD vs. $1/m$")
-    a.legend(frameon=False, loc="upper left", bbox_to_anchor=(-0.02, 1.04), fontsize=6, handletextpad=0.3)
+    a.set_title("(a) FAD vs. $1/m$")
+    a.legend(frameon=False, loc="upper left", bbox_to_anchor=(-0.02, 1.04), fontsize=7, handletextpad=0.3)
     gs = [("g10", 1.0), ("g20", 2.0), ("g35", 3.5), ("g50", 5.0)]
     big = {g: json.load(open(D / f"{root}/fad_analysis.json"))["models"] for g, root in (("g35", "slm_main"), ("g50", "slm_main50"))}
     for k, (model, name, sc) in enumerate((("clap-laion-audio", "CLAP", 1.0), ("encodec-emb-48k", "EnCodec", 1.0))):
@@ -116,12 +116,13 @@ def fig_audio(out):
         a.set_xlabel("CFG scale")
         a.set_ylabel(f"$\\Delta$ {name} FAD$_\\infty$")
         a.set_xticks([v for _, v in gs])
-        a.set_title(f"({'bc'[k]}) {name}" + (" (main analysis)" if k == 0 else " (sensitivity)"))
+        a.set_xticklabels(["1", "2", "3.5", "5"])
+        a.set_title(f"({'bc'[k]}) {name}")
     from matplotlib.lines import Line2D
     h = [Line2D([], [], c=C["mean"], marker="s", ls="", ms=3.5), Line2D([], [], c="#6a4c93", marker="s", ls="", ms=3.5),
          Line2D([], [], c="#555555", marker="o", mfc="white", ls="", ms=3.5), Line2D([], [], c="#555555", marker="D", ls="", ms=3.2)]
-    l = ["averaging (avg. $-$ single)", "energy only (single at avg. energy $-$ single)", "150 clips", "500 clips"]
-    fig.legend(h, l, loc="lower center", ncol=4, frameon=False, fontsize=6.3, bbox_to_anchor=(0.5, -0.03), handletextpad=0.2, columnspacing=1.2)
+    l = ["averaging", "energy only", "150 clips", "500 clips"]
+    fig.legend(h, l, loc="lower center", ncol=4, frameon=False, fontsize=7.3, bbox_to_anchor=(0.5, -0.03), handletextpad=0.2, columnspacing=1.2)
     fig.tight_layout(pad=0.3, w_pad=0.8, rect=(0, 0.1, 1, 1))
     fig.savefig(out / "fig_audio.pdf", dpi=300)
 
